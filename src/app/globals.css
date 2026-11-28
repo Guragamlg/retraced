@@ -737,38 +737,44 @@ a {
   isolation: isolate;
 }
 
-.sweep::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 300ms ease;
-  background: conic-gradient(
-    from calc(var(--sweep-angle, 0deg)),
-    transparent 0turn,
-    color-mix(in srgb, var(--scan) 82%, transparent) 0.09turn,
-    color-mix(in srgb, var(--logo-flame-a) 66%, transparent) 0.18turn,
-    transparent 0.3turn
-  );
-  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-  -webkit-mask-clip: content-box, border-box;
-  mask-clip: content-box, border-box;
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
+/* The ring is a conic gradient cut out with a two-layer mask. If a browser
+   cannot composite the mask the gradient would flood the whole control, so the
+   ring is only declared inside a support query. Every other hover state works
+   without it. */
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .sweep::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background: conic-gradient(
+      from calc(var(--sweep-angle, 0deg)),
+      transparent 0turn,
+      color-mix(in srgb, var(--scan) 82%, transparent) 0.09turn,
+      color-mix(in srgb, var(--logo-flame-a) 66%, transparent) 0.18turn,
+      transparent 0.3turn
+    );
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-clip: content-box, border-box;
+    mask-clip: content-box, border-box;
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
 
-.sweep:hover::after,
-.sweep:focus-visible::after {
-  opacity: 1;
-  animation: sweep-rotate 4.5s linear infinite;
-}
+  .sweep:hover::after,
+  .sweep:focus-visible::after {
+    opacity: 1;
+    animation: sweep-rotate 4.5s linear infinite;
+  }
 
-[data-theme="high-contrast"] .sweep::after {
-  display: none;
+  [data-theme="high-contrast"] .sweep::after {
+    display: none;
+  }
 }
 
 /* Magnetic pull for primary calls to action. Custom properties are written by
