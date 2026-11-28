@@ -61,6 +61,7 @@ export function FingerprintVisor({
     reduce ? 1 : constellationProgress.get(),
   );
   const [seal, setSeal] = React.useState(() => (reduce ? 1 : sealProgress.get()));
+  const [hot, setHot] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     if (reduce) {
@@ -85,6 +86,22 @@ export function FingerprintVisor({
   const maskStyle = { "--sweep": `${Math.min(100, Math.max(0, sweep))}%` } as React.CSSProperties;
 
   const ridgeBase = 0.24 + (sweep / 100) * 0.34;
+
+  // Hovering a minutia lights its own ridge plus the two it sits between: a
+  // ridge ending only means something next to the furrow it terminates against.
+  // The set is a render-time computation over a handful of integers, so it is
+  // cheaper than memoising it.
+  const litRidges = React.useMemo(() => {
+    if (hot === null) return null;
+    const point = geometry.minutiae[hot];
+    if (!point) return null;
+    const lit = new Set<number>();
+    for (let offset = -1; offset <= 1; offset += 1) {
+      const index = point.ridgeIndex + offset;
+      if (index >= 0 && index < geometry.ridges.length) lit.add(index);
+    }
+    return lit;
+  }, [hot, geometry.minutiae, geometry.ridges]);
   // Three visors can mount at once (desktop hero, mobile hero, section). Scoping
   // the paint ids keeps a later instance from inheriting the first one's clip
   // and gradients, which silently broke the sweep mask on mobile.
@@ -160,6 +177,7 @@ export function FingerprintVisor({
         <g clipPath={`url(#${tipId})`}>
           {/* Worn base layer */}
           <g
+            className={cn("ridge-hover", litRidges && "has-focus")}
             fill="none"
             stroke="var(--ink-muted)"
             strokeWidth={compact ? 1.1 : 1.25}
@@ -167,7 +185,11 @@ export function FingerprintVisor({
             strokeLinecap="round"
           >
             {geometry.ridges.map((ridge, index) => (
-              <path key={`base-${index}`} d={ridge.d} />
+              <path
+                key={`base-${index}`}
+                d={ridge.d}
+                className={cn("ridge-line", litRidges?.has(index) && "is-lit")}
+              />
             ))}
           </g>
 
@@ -226,7 +248,32 @@ export function FingerprintVisor({
             const delay = index * 0.08;
             const local = Math.min(1, Math.max(0, (constellation - delay) / 0.4));
             return (
-              <g key={`minutia-${index}`}>
+              <g
+                key={`minutia-${index}`}
+                className="minutia-node cursor-pointer outline-none"
+                data-hot={hot === index ? "true" : "false"}
+                style={{ pointerEvents: "auto" }}
+                tabIndex={0}
+                role="button"
+                aria-label={`${minutia.kind} at ${minutia.x.toFixed(0)}, ${minutia.y.toFixed(0)} pixels, angle ${Math.round((minutia.angle * 180) / Math.PI)} degrees`}
+                onMouseEnter={() => setHot(index)}
+                onMouseLeave={() => setHot(null)}
+                onFocus={() => setHot(index)}
+                onBlur={() => setHot(null)}
+              >
+                <circle cx={minutia.x} cy={minutia.y} r={16} fill="transparent" />
+                {hot === index ? (
+                  <circle
+                    className="minutia-halo"
+                    cx={minutia.x}
+                    cy={minutia.y}
+                    r={7}
+                    fill="none"
+                    stroke={minutia.kind === "bifurcation" ? "var(--scan)" : "var(--seal)"}
+                    strokeWidth="1"
+                    opacity="0.6"
+                  />
+                ) : null}
                 <circle
                   cx={minutia.x}
                   cy={minutia.y}
@@ -243,6 +290,39 @@ export function FingerprintVisor({
                   fill={minutia.kind === "bifurcation" ? "var(--scan)" : "var(--seal)"}
                   opacity={local}
                 />
+                {hot === index ? (
+                  <g pointerEvents="none">
+                    <rect
+                      x={minutia.x + 22}
+                      y={minutia.y - 34}
+                      width="146"
+                      height="30"
+                      rx="5"
+                      fill="var(--surface-raised)"
+                      stroke="var(--line-strong)"
+                      strokeWidth="0.8"
+                    />
+                    <text
+                      x={minutia.x + 30}
+                      y={minutia.y - 22}
+                      fontSize="8.5"
+                      fontFamily="var(--font-mono)"
+                      fill="var(--ink-faint)"
+                      letterSpacing="0.6"
+                    >
+                      {minutia.kind.toUpperCase()}
+                    </text>
+                    <text
+                      x={minutia.x + 30}
+                      y={minutia.y - 11}
+                      fontSize="9.5"
+                      fontFamily="var(--font-mono)"
+                      fill="var(--ink)"
+                    >
+                      {`x ${minutia.x.toFixed(0)} y ${minutia.y.toFixed(0)} t ${Math.round((minutia.angle * 180) / Math.PI)}deg`}
+                    </text>
+                  </g>
+                ) : null}
                 {showCallouts && CALLOUTS[index] ? (
                   (() => {
                     const config = CALLOUTS[index];

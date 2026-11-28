@@ -1002,6 +1002,11 @@ a {
   animation: minutia-pulse 1.5s ease-out infinite;
 }
 
+/* The dot alone is a small target, so the whole node group is the hit area. */
+.fingerprint-visor .minutia-node {
+  pointer-events: auto;
+}
+
 [data-theme="high-contrast"] .minutia-node.is-hot > .minutia-halo,
 [data-theme="high-contrast"] .ridge-hover.has-focus .ridge-line.is-lit {
   animation: none;

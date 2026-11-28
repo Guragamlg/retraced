@@ -179,7 +179,7 @@ export function ControlPanel({
               onClick={() => scanner.setMode(option.id)}
               aria-pressed={scanner.mode === option.id}
               className={cn(
-                "rounded-lg border px-2 py-1.5 text-left transition-colors",
+                "sweep rounded-lg border px-2 py-1.5 text-left transition-[border-color,background-color,transform] duration-200 hover:-translate-y-px active:translate-y-0",
                 scanner.mode === option.id
                   ? "border-scan/60 bg-scan/10 text-ink"
                   : "border-line bg-canvas-deep/40 text-ink-muted hover:border-line-strong",
