@@ -87,10 +87,20 @@ export function FingerprintVisor({
 
   const ridgeBase = 0.24 + (sweep / 100) * 0.34;
 
+  // Three visors can mount at once (desktop hero, mobile hero, section). Scoping
+  // the paint ids keeps a later instance from inheriting the first one's clip
+  // and gradients, which silently broke the sweep mask on mobile.
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const scanId = `visor-scan-${uid}`;
+  const sealId = `visor-seal-${uid}`;
+  const tipId = `visor-tip-${uid}`;
+  const glowId = `visor-glow-${uid}`;
+
+
   // Hovering a minutia lights its own ridge plus the two it sits between: a
   // ridge ending only means something next to the furrow it terminates against.
-  // The set is a render-time computation over a handful of integers, so it is
-  // cheaper than memoising it.
+  // It is a memo because the minutiae and ridge arrays are stable, so hovering
+  // re-renders the print but never rebuilds the set.
   const litRidges = React.useMemo(() => {
     if (hot === null) return null;
     const point = geometry.minutiae[hot];
@@ -102,15 +112,6 @@ export function FingerprintVisor({
     }
     return lit;
   }, [hot, geometry.minutiae, geometry.ridges]);
-  // Three visors can mount at once (desktop hero, mobile hero, section). Scoping
-  // the paint ids keeps a later instance from inheriting the first one's clip
-  // and gradients, which silently broke the sweep mask on mobile.
-  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
-  const scanId = `visor-scan-${uid}`;
-  const sealId = `visor-seal-${uid}`;
-  const tipId = `visor-tip-${uid}`;
-  const glowId = `visor-glow-${uid}`;
-
   const ridgeEnhanced = Math.min(1, sweep / 55);
   const showEnhanced = sweep > 4;
 

@@ -3,8 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, BadgeCheck, Fingerprint, LockKeyhole, Waves } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Fingerprint, LockKeyhole, ScanLine, Waves } from "lucide-react";
 import { GmsMark } from "@/components/brand/gms-mark";
+import { Button } from "@/components/ui/button";
 import { getFingerprint } from "@/lib/fingerprint";
 
 const CLAIMS = [
@@ -61,6 +62,19 @@ export function AuthShell({
         </h1>
         <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-ink-muted">{subtitle}</p>
         <div className="mt-8 max-w-sm">{children}</div>
+        {/* Guest route, stated as a first-class option rather than a fallback:
+            scanning needs no account, only saving the ledger does. */}
+        <div className="mt-6 max-w-sm border-t border-line pt-5">
+          <p className="text-[12.5px] leading-relaxed text-ink-muted">
+            No account needed to try it. The workbench runs on this device and keeps nothing.
+          </p>
+          <Button asChild variant="subtle" size="sm" className="sweep mt-2.5">
+            <Link href="/studio">
+              <ScanLine className="h-3.5 w-3.5" />
+              Open the Guest Workbench
+            </Link>
+          </Button>
+        </div>
         <p className="mt-8 max-w-sm font-mono text-[10px] leading-relaxed text-ink-faint">
           By continuing you agree that verification logs are stored against your account for
           audit. Fingerprint images are never stored, by design.
