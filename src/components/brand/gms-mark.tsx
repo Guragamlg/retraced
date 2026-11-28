@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { RetracedWordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
 
 /**
@@ -72,38 +71,6 @@ export function ShieldFallback({ size = 34 }: { size?: number }) {
       />
       <path d="M20 24.4v5.2" stroke="var(--scan)" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
-  );
-}
-
-/**
- * Full institutional lockup used in the navbar.
- *
- * Order is deliberate: the school crest, then the bespoke Retraced wordmark,
- * then the lab in mono. The crest carries the institution and the wordmark
- * carries the product, so neither is mistaken for the other.
- */
-export function BrandLockup({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className="flex items-center gap-2.5">
-      <GmsMark size={compact ? 30 : 34} priority />
-      <span
-        className="hidden h-7 w-px bg-line sm:block"
-        aria-hidden="true"
-      />
-      <span className="flex flex-col leading-none">
-        <span className="flex items-baseline gap-2">
-          <RetracedWordmark size={compact ? 15 : 16.5} />
-          <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint sm:inline">
-            Edge Bio
-          </span>
-        </span>
-        {!compact ? (
-          <span className="mt-1.5 font-mono text-[8.5px] uppercase tracking-[0.16em] text-ink-faint">
-            Millennium School, Sharjah
-          </span>
-        ) : null}
-      </span>
-    </span>
   );
 }
 
