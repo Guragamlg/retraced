@@ -850,7 +850,7 @@ a {
   opacity: 0;
   transition: opacity 320ms ease;
   background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
+    240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
     color-mix(in srgb, var(--scan) 15%, transparent),
     transparent 68%
   );
@@ -863,7 +863,7 @@ a {
 
 [data-theme="light"] .spotlight::before {
   background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
+    240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
     color-mix(in srgb, var(--scan) 11%, transparent),
     transparent 66%
   );
@@ -873,6 +873,26 @@ a {
   display: none;
 }
 
+
+/* Icons inside a hovered card lean a pixel toward the content, which reads as
+   the card noticing the pointer without moving the card itself. */
+.spotlight:hover .spotlight-icon {
+  transform: translate3d(1px, -1px, 0) scale(1.04);
+}
+
+.spotlight-icon {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="high-contrast"] .spotlight:hover .spotlight-icon {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight:hover .spotlight-icon {
+    transform: none;
+  }
+}
 
 /* Ridge and minutiae hover: the group dims, the hovered path and its connected
    ridges brighten, and the node pulses. Applied to the explorer SVGs. */

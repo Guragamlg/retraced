@@ -110,7 +110,7 @@ export function BentoArchitecture() {
                 <div className="relative flex items-center gap-2">
                   <span
                     className={cn(
-                      "grid h-8 w-8 place-items-center rounded-lg border",
+                      "spotlight-icon grid h-8 w-8 place-items-center rounded-lg border",
                       card.accent === "scan"
                         ? "border-scan/30 bg-scan/10 text-scan"
                         : "border-seal/30 bg-seal/10 text-seal",
