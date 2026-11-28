@@ -46,6 +46,17 @@ Upload these four files to the public `models` bucket in Supabase Storage:
 
 The workbench reads the graph's own input dimensions, so a different input resolution still works. Normalisation and softmax are expected inside the graph; a logits-only graph falls back to a local softmax.
 
+Until the weights land in the bucket, `/studio` and the landing scan panel stay fully interactive (capture, CLAHE preview, tensor contract, receipt layout) but show an "awaiting weights" state instead of a verdict. One command closes that gap:
+
+```
+SUPABASE_URL=https://<ref>.supabase.co \
+SUPABASE_SECRET_KEY=sb_secret_... \
+MODELS_DIR=./models \
+node scripts/upload-models.mjs
+```
+
+The script uploads each file, sanity checks size, then HEADs every public URL to prove the bucket serves them. Reload `/studio` and both engines switch on. The secret key is a local environment value, never committed and never shipped to the browser.
+
 ## Database
 
 `supabase/schema.sql` is the full, idempotent schema: three tables, row level security policies, the signup trigger and the storage bucket with its policies.
