@@ -470,12 +470,12 @@ export function InstitutionalBand() {
             </div>
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between font-mono text-[10.5px] text-ink-faint">
-                <span>logo in navbar and receipts</span>
+                <span>vector crest, drawn in the page</span>
                 <BadgeCheck className="h-3.5 w-3.5 text-scan" />
               </div>
               <Meter value={100} tone="scan" />
               <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-faint">
-                unchanged aspect ratio, four themes
+                no raster asset, sharp at any density, four themes
               </p>
             </div>
           </div>
