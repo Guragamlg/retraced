@@ -121,7 +121,7 @@ export function FingerprintVisor({
         viewBox={`-70 -46 ${PRINT_WIDTH + 140} ${PRINT_HEIGHT + 92}`}
         className="h-full w-full overflow-visible"
         role="img"
-        aria-label="Procedural fingerprint ridge map of a loop pattern, shown with an optical capture frame"
+        aria-label="Procedural fingerprint ridge map of a loop pattern with four labelled minutiae, shown inside an optical capture frame"
       >
         <defs>
           <linearGradient id={scanId} x1="0" y1="0" x2="0" y2="1">
@@ -251,16 +251,12 @@ export function FingerprintVisor({
             return (
               <g
                 key={`minutia-${index}`}
-                className="minutia-node cursor-pointer outline-none"
+                className="minutia-node cursor-pointer"
                 data-hot={hot === index ? "true" : "false"}
                 style={{ pointerEvents: "auto" }}
-                tabIndex={0}
-                role="button"
-                aria-label={`${minutia.kind} at ${minutia.x.toFixed(0)}, ${minutia.y.toFixed(0)} pixels, angle ${Math.round((minutia.angle * 180) / Math.PI)} degrees`}
+                aria-hidden="true"
                 onMouseEnter={() => setHot(index)}
                 onMouseLeave={() => setHot(null)}
-                onFocus={() => setHot(index)}
-                onBlur={() => setHot(null)}
               >
                 <circle cx={minutia.x} cy={minutia.y} r={16} fill="transparent" />
                 {hot === index ? (
