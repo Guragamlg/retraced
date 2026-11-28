@@ -227,7 +227,7 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
           Scans stay scoped to your account by row level security.
         </p>
         <div className="flex gap-2">
-          <Button asChild variant="scan">
+          <Button asChild variant="scan" className="sweep">
             <Link href="/login?next=/dashboard">Sign in</Link>
           </Button>
           <Button asChild variant="outline">
@@ -264,7 +264,7 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
             <Download className="h-3.5 w-3.5" />
             JSON
           </Button>
-          <Button asChild size="sm" variant="scan">
+          <Button asChild size="sm" variant="scan" className="sweep">
             <Link href="/studio">
               New scan
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -392,7 +392,7 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
                   return (
                     <tr
                       key={log.id}
-                      className="border-t border-line/70 text-[12.5px] transition-colors hover:bg-surface/60"
+                      className="row-tactile border-t border-line/70 text-[12.5px]"
                     >
                       <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-ink-muted">
                         {formatDate(log.created_at)}

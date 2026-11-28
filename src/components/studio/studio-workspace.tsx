@@ -181,7 +181,7 @@ export function StudioWorkspace() {
                   aria-checked={scanner.claheEnabled}
                   onClick={() => scanner.setClaheEnabled(!scanner.claheEnabled)}
                   className={cn(
-                    "relative h-5 w-9 rounded-full border transition-colors",
+                    "sweep relative h-5 w-9 rounded-full border transition-colors",
                     scanner.claheEnabled
                       ? "border-scan/60 bg-scan/30"
                       : "border-line bg-surface-hover",

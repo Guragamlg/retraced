@@ -3,8 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChevronDown, Github, Globe2 } from "lucide-react";
-import { GmsMark } from "@/components/brand/gms-mark";
-import { RetracedWordmark } from "@/components/brand/wordmark";
+import { RetracedEmblem, RetracedWordmark } from "@/components/RetracedLogo";
 import { cn } from "@/lib/utils";
 
 export function SiteFooter() {
@@ -14,10 +13,18 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <div className="flex items-start gap-3">
-              <GmsMark size={44} />
+              <Link
+                href="/"
+                className="logo-link mt-0.5 shrink-0 rounded-lg focus-visible:outline-none"
+                aria-label="Retraced, back to overview"
+              >
+                <RetracedEmblem size={38} />
+              </Link>
               <div>
-                <p className="flex flex-wrap items-center gap-1.5">
-                  <RetracedWordmark size={18} />
+                <p className="flex flex-wrap items-center gap-2">
+                  <Link href="/" className="logo-link rounded focus-visible:outline-none">
+                    <RetracedWordmark size={17} />
+                  </Link>
                   <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint">
                     Edge Biometrics Lab
                   </span>

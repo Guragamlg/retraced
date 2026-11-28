@@ -85,11 +85,20 @@ export function FingerprintVisor({
   const maskStyle = { "--sweep": `${Math.min(100, Math.max(0, sweep))}%` } as React.CSSProperties;
 
   const ridgeBase = 0.24 + (sweep / 100) * 0.34;
+  // Three visors can mount at once (desktop hero, mobile hero, section). Scoping
+  // the paint ids keeps a later instance from inheriting the first one's clip
+  // and gradients, which silently broke the sweep mask on mobile.
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const scanId = `visor-scan-${uid}`;
+  const sealId = `visor-seal-${uid}`;
+  const tipId = `visor-tip-${uid}`;
+  const glowId = `visor-glow-${uid}`;
+
   const ridgeEnhanced = Math.min(1, sweep / 55);
   const showEnhanced = sweep > 4;
 
   return (
-    <div className={cn("relative select-none", className)}>
+    <div className={cn("fingerprint-visor relative select-none", className)}>
       <svg
         viewBox={`-70 -46 ${PRINT_WIDTH + 140} ${PRINT_HEIGHT + 92}`}
         className="h-full w-full overflow-visible"
@@ -97,19 +106,19 @@ export function FingerprintVisor({
         aria-label="Procedural fingerprint ridge map of a loop pattern, shown with an optical capture frame"
       >
         <defs>
-          <linearGradient id="visor-scan" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={scanId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--scan)" stopOpacity="0" />
             <stop offset="72%" stopColor="var(--scan)" stopOpacity="0.55" />
             <stop offset="100%" stopColor="var(--scan)" stopOpacity="1" />
           </linearGradient>
-          <radialGradient id="visor-seal" cx="50%" cy="42%" r="58%">
+          <radialGradient id={sealId} cx="50%" cy="42%" r="58%">
             <stop offset="60%" stopColor="var(--scan)" stopOpacity="0" />
             <stop offset="100%" stopColor="var(--scan)" stopOpacity="0.16" />
           </radialGradient>
-          <clipPath id="visor-tip">
+          <clipPath id={tipId}>
             <path d={geometry.outline} />
           </clipPath>
-          <filter id="visor-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="2.4" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
@@ -148,7 +157,7 @@ export function FingerprintVisor({
           opacity={0.45}
         />
 
-        <g clipPath="url(#visor-tip)">
+        <g clipPath={`url(#${tipId})`}>
           {/* Worn base layer */}
           <g
             fill="none"
@@ -202,7 +211,7 @@ export function FingerprintVisor({
               y={-16}
               width={PRINT_WIDTH + 104}
               height={26}
-              fill="url(#visor-scan)"
+              fill={`url(#${scanId})`}
               opacity={0.24}
             />
             <rect x={-52} y={-1} width={PRINT_WIDTH + 104} height={1.2} fill="var(--scan)" />
@@ -212,7 +221,7 @@ export function FingerprintVisor({
         ) : null}
 
         {/* Minutiae constellation */}
-        <g opacity={constellation} filter={seal > 0.1 ? "url(#visor-glow)" : undefined}>
+        <g opacity={constellation} filter={seal > 0.1 ? `url(#${glowId})` : undefined}>
           {geometry.minutiae.map((minutia, index) => {
             const delay = index * 0.08;
             const local = Math.min(1, Math.max(0, (constellation - delay) / 0.4));
@@ -276,7 +285,7 @@ export function FingerprintVisor({
             cx={PRINT_WIDTH / 2}
             cy={PRINT_HEIGHT / 2}
             r={244}
-            fill="url(#visor-seal)"
+            fill={`url(#${sealId})`}
             opacity={0.5}
           />
           <circle

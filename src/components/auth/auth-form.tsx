@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, ShieldCheck, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,9 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 type Mode = "signin" | "signup";
+
+const PROVIDER_NOTICE =
+  "OAuth provider awaiting client ID in Supabase Auth settings. Email sign-in and Guest Workbench are ready to use right now.";
 
 function passwordStrength(value: string) {
   let score = 0;
@@ -28,11 +31,27 @@ const STRENGTH_LABEL = ["too short", "weak", "fair", "good", "strong", "excellen
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
-  const params = useSearchParams();
   const { toast } = useToast();
   const configured = isSupabaseConfigured();
 
-  const nextPath = params.get("next") || "/dashboard";
+  // next/callback values are read from the live URL after mount. Reading them
+  // through useSearchParams would opt the whole form into client-only rendering
+  // and leave the sign-in panel blank for the first paint.
+  const [query, setQuery] = React.useState<{ next: string; error: string | null }>({
+    next: "/dashboard",
+    error: null,
+  });
+
+  React.useEffect(() => {
+    const search = new URLSearchParams(window.location.search);
+    const requested = search.get("next");
+    setQuery({
+      next: requested && requested.startsWith("/") ? requested : "/dashboard",
+      error: search.get("error"),
+    });
+  }, []);
+
+  const nextPath = query.next;
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [fullName, setFullName] = React.useState("");
@@ -43,9 +62,25 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   const strength = passwordStrength(password);
 
+  // A failed callback lands on /login?error=... Set it after mount so the
+  // prerendered page stays static, and translate provider failures into the
+  // same plain notice used for a disabled provider.
+  React.useEffect(() => {
+    const callbackError = query.error;
+    if (!callbackError) return;
+    if (callbackError === "not_configured") {
+      setError("Supabase environment variables are missing for this deployment.");
+      return;
+    }
+    setNotice(PROVIDER_NOTICE);
+  }, [query.error]);
+
+  // The callback origin is always the origin the visitor is actually on, so a
+  // preview deployment, a branch alias and the production domain all come back
+  // to the host that started the flow. The redirect itself is resolved after
+  // mount, because window is not available while this page prerenders.
   function redirectTo() {
-    const base = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
-    return `${base}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
   }
 
   async function startOAuth(provider: "google" | "azure") {
@@ -65,9 +100,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
     });
     if (oauthError) {
       setPending(null);
-      setError(
-        `${provider === "google" ? "Google" : "Microsoft"} sign-in is not enabled on the Supabase project yet. ${oauthError.message}`,
-      );
+      const message = oauthError.message.toLowerCase();
+      const disabled =
+        message.includes("not enabled") ||
+        message.includes("unsupported provider") ||
+        message.includes("missing oauth secret") ||
+        message.includes("provider is not enabled") ||
+        message.includes("validation_failed");
+      if (disabled) {
+        // The provider exists in code but has no client credentials on the
+        // project yet. Say that plainly, and never print the raw provider text.
+        setNotice(PROVIDER_NOTICE);
+        setError(null);
+      } else {
+        setError(
+          "That sign-in attempt did not complete. Email sign-in and the Guest Workbench both work right now.",
+        );
+      }
+      return;
     }
   }
 
@@ -128,7 +178,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           type="button"
           onClick={() => startOAuth("google")}
           disabled={pending !== null}
-          className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line bg-surface text-[13.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-hover disabled:opacity-60"
+          className="sweep group flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line bg-surface text-[13.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-hover disabled:opacity-60"
         >
           {pending === "google" ? <Spinner /> : <GoogleMark className="h-4 w-4" />}
           Continue with Google
@@ -137,7 +187,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           type="button"
           onClick={() => startOAuth("azure")}
           disabled={pending !== null}
-          className="group flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line bg-surface text-[13.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-hover disabled:opacity-60"
+          className="sweep group flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line bg-surface text-[13.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-hover disabled:opacity-60"
         >
           {pending === "azure" ? <Spinner /> : <MicrosoftMark className="h-4 w-4" />}
           Continue with Microsoft
@@ -248,7 +298,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </p>
         ) : null}
 
-        <Button type="submit" className="h-11 w-full" disabled={pending !== null}>
+        <Button type="submit" className="sweep h-11 w-full" disabled={pending !== null}>
           {pending === "email" ? <Spinner /> : <ShieldCheck className="h-4 w-4" />}
           {mode === "signup" ? "Create account" : "Sign in"}
         </Button>

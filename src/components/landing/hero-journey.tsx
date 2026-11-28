@@ -16,6 +16,7 @@ import { FingerprintVisor } from "@/components/fingerprint-visor";
 import { useCopy } from "@/components/theme/language-provider";
 import { PLAIN } from "@/lib/copy";
 import { Button } from "@/components/ui/button";
+import { Magnetic } from "@/components/motion/magnetic";
 import { Badge } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 
@@ -129,15 +130,19 @@ export function HeroJourney() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" variant="scan" className="group">
-                <Link href="/studio">
-                  Launch live scanner
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/login">Sign in</Link>
-              </Button>
+              <Magnetic strength={6}>
+                <Button asChild size="lg" variant="scan" className="sweep group">
+                  <Link href="/studio">
+                    Launch live scanner
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </Button>
+              </Magnetic>
+              <Magnetic strength={4}>
+                <Button asChild size="lg" variant="outline" className="sweep">
+                  <Link href="/login">Sign in</Link>
+                </Button>
+              </Magnetic>
             </div>
 
             <div className="relative mt-10 h-[168px]">
@@ -255,13 +260,13 @@ export function HeroStatic() {
             : "Two quantized networks run on your own device. Nine megabytes of weights, one web assembly runtime, zero image upload."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild size="lg" variant="scan">
+          <Button asChild size="lg" variant="scan" className="sweep">
             <Link href="/studio">
               Launch live scanner
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline">
+          <Button asChild size="lg" variant="outline" className="sweep">
             <Link href="/login">Sign in</Link>
           </Button>
         </div>

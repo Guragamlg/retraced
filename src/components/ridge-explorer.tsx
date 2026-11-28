@@ -2,7 +2,13 @@
 
 import * as React from "react";
 import { Crosshair, Move3d, ScanLine, Waves } from "lucide-react";
-import { getFingerprint, PRINT_HEIGHT, PRINT_WIDTH, type Minutia } from "@/lib/fingerprint";
+import {
+  getFingerprint,
+  PRINT_HEIGHT,
+  PRINT_WIDTH,
+  type Minutia,
+  type Ridge,
+} from "@/lib/fingerprint";
 import { useCopy } from "@/components/theme/language-provider";
 import { Badge } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
@@ -11,6 +17,44 @@ const KIND_LABEL = {
   ending: "ridge ending",
   bifurcation: "bifurcation",
 } as const;
+
+/**
+ * Connected ridges for a hovered minutia: its own ridge, the two nearest
+ * neighbours by ink and proximity of their midpoints, and the outline of the
+ * furrow the node sits in. A ridge ending in a real print always terminates
+ * against a neighbouring ridge, so the trio is the readable unit.
+ */
+function connectedRidges(ridges: Ridge[], index: number) {
+  const set = new Set<number>([index]);
+  const anchor = ridges[index];
+  if (!anchor) return set;
+  const mid = ridgeMidpoint(anchor);
+  ridges
+    .map((ridge, i) => ({ i, d: distance(mid, ridgeMidpoint(ridge)), ink: ridge.ink }))
+    .filter((candidate) => candidate.i !== index)
+    .sort((a, b) => a.d * 0.7 - b.ink * 30 - (b.d * 0.7 - b.ink * 30))
+    .slice(0, 2)
+    .forEach((candidate) => set.add(candidate.i));
+  return set;
+}
+
+function ridgeMidpoint(ridge: Ridge) {
+  const matches = ridge.d.match(/-?\d+(\.\d+)?/g);
+  if (!matches || matches.length < 2) return { x: 0, y: 0 };
+  const numbers = matches.map(Number);
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let i = 0; i + 1 < numbers.length; i += 2) {
+    xs.push(numbers[i]);
+    ys.push(numbers[i + 1]);
+  }
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  return { x: sum(xs) / xs.length, y: sum(ys) / ys.length };
+}
+
+function distance(a: { x: number; y: number }, b: { x: number; y: number }) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
 
 /**
  * Interactive ridge telemetry.
@@ -24,11 +68,18 @@ const KIND_LABEL = {
  */
 export function RidgeExplorer({ className }: { className?: string }) {
   const { simple } = useCopy();
+  // The explorer mounts on the landing page and again on the dashboard, so its
+  // paint ids are scoped per instance.
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const beamId = `explorer-beam-${uid}`;
+  const tipId = `explorer-tip-${uid}`;
   const geometry = React.useMemo(() => getFingerprint(), []);
 
   const [beam, setBeam] = React.useState(62);
   const [contrast, setContrast] = React.useState(58);
   const [active, setActive] = React.useState<number | null>(null);
+  const [hot, setHot] = React.useState<number | null>(null);
+  const [cursor, setCursor] = React.useState<{ x: number; y: number } | null>(null);
 
   // The minutia under the beam is the one the readout describes. Hovering
   // overrides it, so the card always has a subject.
@@ -48,6 +99,18 @@ export function RidgeExplorer({ className }: { className?: string }) {
 
   const selectedIndex = active ?? beamMinutia;
   const selected = geometry.minutiae[selectedIndex] ?? geometry.minutiae[0];
+
+  // Ridges lit by the hovered node, plus the furrow it terminates against.
+  const litRidges = React.useMemo(() => {
+    if (hot === null) return new Set<number>();
+    const point = geometry.minutiae[hot];
+    if (!point) return new Set<number>();
+    const lit = connectedRidges(geometry.ridges, point.ridgeIndex);
+    connectedRidges(geometry.ridges, Math.max(0, point.ridgeIndex - 1)).forEach((index) =>
+      lit.add(index),
+    );
+    return lit;
+  }, [hot, geometry.minutiae, geometry.ridges]);
 
   // Quality vector: derived from the beam position and the scrub, so dragging
   // either slider moves real numbers rather than decorative ones.
@@ -102,11 +165,11 @@ export function RidgeExplorer({ className }: { className?: string }) {
             aria-label="Interactive fingerprint ridge map with selectable minutiae"
           >
             <defs>
-              <linearGradient id="explorer-beam" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={beamId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="var(--scan)" stopOpacity="0" />
                 <stop offset="100%" stopColor="var(--scan)" stopOpacity="0.55" />
               </linearGradient>
-              <clipPath id="explorer-tip">
+              <clipPath id={tipId}>
                 <path d={geometry.outline} />
               </clipPath>
             </defs>
@@ -120,9 +183,10 @@ export function RidgeExplorer({ className }: { className?: string }) {
               opacity="0.6"
             />
 
-            <g clipPath="url(#explorer-tip)">
+            <g clipPath={`url(#${tipId})`}>
               {/* Base ridges, opacity driven by the contrast scrub */}
               <g
+                className={cn("ridge-hover", hot !== null && "has-focus")}
                 fill="none"
                 stroke="var(--ink-muted)"
                 strokeLinecap="round"
@@ -130,7 +194,11 @@ export function RidgeExplorer({ className }: { className?: string }) {
                 style={{ opacity: 0.16 + (contrast / 100) * 0.42 }}
               >
                 {geometry.ridges.map((ridge, index) => (
-                  <path key={`base-${index}`} d={ridge.d} />
+                  <path
+                    key={`base-${index}`}
+                    d={ridge.d}
+                    className={cn("ridge-line", litRidges.has(index) && "is-lit")}
+                  />
                 ))}
               </g>
 
@@ -155,7 +223,7 @@ export function RidgeExplorer({ className }: { className?: string }) {
 
             {/* Beam */}
             <g style={{ transform: `translateY(${(beam / 100) * PRINT_HEIGHT}px)` }}>
-              <rect x="-30" y="-14" width={PRINT_WIDTH + 60} height="18" fill="url(#explorer-beam)" />
+              <rect x="-30" y="-14" width={PRINT_WIDTH + 60} height="18" fill={`url(#${beamId})`} />
               <rect x="-30" y="0" width={PRINT_WIDTH + 60} height="1.4" fill="var(--scan)" />
               <circle cx="-30" cy="0" r="2.4" fill="var(--scan)" />
               <circle cx={PRINT_WIDTH + 30} cy="0" r="2.4" fill="var(--scan)" />
@@ -171,14 +239,50 @@ export function RidgeExplorer({ className }: { className?: string }) {
                   role="button"
                   aria-pressed={isActive}
                   aria-label={`${KIND_LABEL[point.kind]} at ridge ${point.ridgeIndex + 1}`}
-                  onMouseEnter={() => setActive(index)}
-                  onMouseLeave={() => setActive(null)}
-                  onFocus={() => setActive(index)}
-                  onBlur={() => setActive(null)}
+                  onMouseEnter={() => {
+                    setActive(index);
+                    setHot(index);
+                  }}
+                  onMouseMove={(event) => {
+                    const box = event.currentTarget.ownerSVGElement?.getBoundingClientRect();
+                    if (!box) return;
+                    const scale = box.width / (PRINT_WIDTH + 60);
+                    setCursor({
+                      x: (event.clientX - box.left) / scale - 30,
+                      y: (event.clientY - box.top) / scale - 24,
+                    });
+                  }}
+                  onMouseLeave={() => {
+                    setActive(null);
+                    setHot(null);
+                    setCursor(null);
+                  }}
+                  onFocus={() => {
+                    setActive(index);
+                    setHot(index);
+                  }}
+                  onBlur={() => {
+                    setActive(null);
+                    setHot(null);
+                    setCursor(null);
+                  }}
                   onClick={() => setActive((current) => (current === index ? null : index))}
                   onKeyDown={(event) => handleKey(event, index)}
-                  className="cursor-pointer outline-none"
+                  className="minutia-node cursor-pointer outline-none data-[hot=true]:is-hot"
+                  data-hot={hot === index ? "true" : "false"}
                 >
+                  {hot === index ? (
+                    <circle
+                      className="minutia-halo"
+                      cx={point.x}
+                      cy={point.y}
+                      r={11}
+                      fill="none"
+                      stroke={point.kind === "bifurcation" ? "var(--scan)" : "var(--seal)"}
+                      strokeWidth="1.4"
+                      opacity="0.55"
+                    />
+                  ) : null}
                   <circle
                     cx={point.x}
                     cy={point.y}
@@ -204,6 +308,42 @@ export function RidgeExplorer({ className }: { className?: string }) {
                 </g>
               );
             })}
+            {hot !== null && cursor ? (
+              <g transform={`translate(${cursor.x} ${cursor.y})`} pointerEvents="none" aria-hidden="true">
+                <rect
+                  x={cursor.x > PRINT_WIDTH - 150 ? -152 : 14}
+                  y={-34}
+                  width="140"
+                  height="30"
+                  rx="5"
+                  fill="var(--surface-raised)"
+                  stroke="var(--line-strong)"
+                  strokeWidth="0.8"
+                  opacity="0.98"
+                />
+                <text
+                  x={(cursor.x > PRINT_WIDTH - 150 ? -152 : 14) + 7}
+                  y={-22}
+                  fontSize="8.5"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--ink-faint)"
+                  letterSpacing="0.6"
+                >
+                  {KIND_LABEL[geometry.minutiae[hot]!.kind].toUpperCase()}
+                </text>
+                <text
+                  x={(cursor.x > PRINT_WIDTH - 150 ? -152 : 14) + 7}
+                  y={-11}
+                  fontSize="9.5"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--ink)"
+                >
+                  {`x ${geometry.minutiae[hot]!.x.toFixed(0)} y ${geometry.minutiae[hot]!.y.toFixed(0)} t ${Math.round(
+                    (geometry.minutiae[hot]!.angle * 180) / Math.PI,
+                  )}deg`}
+                </text>
+              </g>
+            ) : null}
           </svg>
 
           <p className="absolute bottom-2 left-3 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-faint">

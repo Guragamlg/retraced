@@ -160,7 +160,7 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
               type="button"
               onClick={() => void scanner.loadSample(sample)}
               className={cn(
-                "group relative overflow-hidden rounded-lg border bg-canvas-deep/50 transition-colors",
+                "sweep group relative overflow-hidden rounded-lg border bg-canvas-deep/50 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 active:translate-y-0",
                 scanner.sourceLabel === sample.label
                   ? "border-scan/70"
                   : "border-line hover:border-line-strong",

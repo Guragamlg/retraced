@@ -21,3 +21,6 @@ coverage/
 # skill installer symlinks
 .claude/
 agent/
+
+# logo geometry scratch
+.tmp-logo/

@@ -25,6 +25,7 @@ import { QuickScanPreview } from "@/components/studio/quick-scan";
 import { FALLBACK_METRICS, MODEL_LIST, type FallbackMetrics } from "@/lib/models";
 import { PlainGuide } from "@/components/plain-guide";
 import { PLAIN } from "@/lib/copy";
+import { useCursorSpotlight } from "@/lib/hover";
 import { cn, formatBytes } from "@/lib/utils";
 
 /* ------------------------------------------------------------- bento grid */
@@ -69,6 +70,7 @@ const BENTO = [
 ];
 
 export function BentoArchitecture() {
+  const spotlight = useCursorSpotlight();
   return (
     <section id="architecture" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
       <Reveal>
@@ -95,9 +97,8 @@ export function BentoArchitecture() {
               className={cn("group", card.span)}
             >
               <article
-                className={cn(
-                  "card-surface top-light relative flex h-full flex-col overflow-hidden p-5 transition-colors duration-300 hover:border-line-strong",
-                )}
+                {...spotlight}
+                className="card-surface spotlight top-light relative flex h-full flex-col overflow-hidden p-5 transition-colors duration-300 hover:border-line-strong"
               >
                 <div
                   className={cn(
@@ -196,6 +197,7 @@ export function QuickScanSection() {
 /* ------------------------------------------------------------- benchmarks */
 
 export function BenchmarkSection({ metrics }: { metrics?: FallbackMetrics }) {
+  const spotlight = useCursorSpotlight();
   const report = metrics ?? FALLBACK_METRICS;
   const [mobile, resnet] = report.models;
 
@@ -236,7 +238,7 @@ export function BenchmarkSection({ metrics }: { metrics?: FallbackMetrics }) {
           const row = index === 0 ? mobile : resnet;
           return (
             <Reveal key={model.id} delay={index * 0.06} className="lg:col-span-6">
-              <div className="card-surface top-light flex h-full flex-col p-5">
+              <div {...spotlight} className="card-surface spotlight top-light flex h-full flex-col p-5">
                 <div className="flex items-start justify-between">
                   <div>
                     <p className="mono-label">{model.role}</p>
@@ -262,7 +264,7 @@ export function BenchmarkSection({ metrics }: { metrics?: FallbackMetrics }) {
         })}
 
         <Reveal delay={0.1} className="lg:col-span-7">
-          <div className="card-surface top-light h-full p-5">
+          <div {...spotlight} className="card-surface spotlight top-light h-full p-5">
             <div className="flex items-center justify-between">
               <p className="mono-label">receiver operating characteristic</p>
               <span className="font-mono text-[10px] text-ink-faint">
@@ -290,7 +292,7 @@ export function BenchmarkSection({ metrics }: { metrics?: FallbackMetrics }) {
         </Reveal>
 
         <Reveal delay={0.14} className="lg:col-span-5">
-          <div className="card-surface top-light flex h-full flex-col p-5">
+          <div {...spotlight} className="card-surface spotlight top-light flex h-full flex-col p-5">
             <p className="mono-label">fp32 to int8 compression</p>
             <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
               Static QDQ quantization cuts ResNet50 from{" "}
@@ -364,13 +366,13 @@ export function ConversionBand() {
               </p>
             </div>
             <div className="flex flex-col gap-2.5 lg:col-span-5 lg:items-end">
-              <Button asChild size="lg" variant="scan" className="group w-full sm:w-auto">
+              <Button asChild size="lg" variant="scan" className="sweep group w-full sm:w-auto">
                 <Link href="/studio">
                   Launch live scanner
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+              <Button asChild size="lg" variant="outline" className="sweep w-full sm:w-auto">
                 <Link href="/signup">Create a lab account</Link>
               </Button>
               <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
@@ -434,11 +436,12 @@ export function PipelineStrip() {
 /* -------------------------------------------------------- institutional band */
 
 export function InstitutionalBand() {
+  const spotlight = useCursorSpotlight();
   return (
     <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
       <div className="grid gap-4 md:grid-cols-3">
         <Reveal className="md:col-span-2">
-          <div className="card-surface top-light h-full p-5">
+          <div {...spotlight} className="card-surface spotlight top-light h-full p-5">
             <div className="flex items-center gap-2">
               <Fingerprint className="h-4 w-4 text-scan" />
               <p className="mono-label">why this exists</p>
@@ -457,7 +460,7 @@ export function InstitutionalBand() {
           </div>
         </Reveal>
         <Reveal delay={0.08}>
-          <div className="card-surface top-light flex h-full flex-col justify-between p-5">
+          <div {...spotlight} className="card-surface spotlight top-light flex h-full flex-col justify-between p-5">
             <div>
               <p className="mono-label">institutional provenance</p>
               <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">

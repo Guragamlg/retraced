@@ -74,6 +74,17 @@
   --focus-ring: #00e5ff;
   --radius-card: 18px;
   --hairline-opacity: 1;
+  --logo-crest-a: #2fb5ad;
+  --logo-crest-b: #0f766e;
+  --logo-flame-a: #b42346;
+  --logo-flame-b: #7d1730;
+  --logo-ridge-a: #b4fcfb;
+  --logo-ridge-b: #22d3ee;
+  --logo-ridge-c: #00b8c9;
+  --logo-ridge-hi: #eafeff;
+  --logo-word-a: #f2f6fc;
+  --logo-word-b: #22d3ee;
+  --logo-word-c: #7ce7f5;
 }
 
 [data-theme="light"] {
@@ -108,6 +119,17 @@
   --focus-ring: #0d9488;
   --radius-card: 18px;
   --hairline-opacity: 1;
+  --logo-crest-a: #0f766e;
+  --logo-crest-b: #0b5c56;
+  --logo-flame-a: #9f1239;
+  --logo-flame-b: #74102c;
+  --logo-ridge-a: #0b3b3b;
+  --logo-ridge-b: #0c7168;
+  --logo-ridge-c: #0a8483;
+  --logo-ridge-hi: #05302f;
+  --logo-word-a: #0b132b;
+  --logo-word-b: #0c7168;
+  --logo-word-c: #0f8f86;
 }
 
 [data-theme="high-contrast"] {
@@ -142,6 +164,17 @@
   --focus-ring: #ffe600;
   --radius-card: 4px;
   --hairline-opacity: 1;
+  --logo-crest-a: #ffffff;
+  --logo-crest-b: #ffffff;
+  --logo-flame-a: #ffe600;
+  --logo-flame-b: #ffe600;
+  --logo-ridge-a: #ffffff;
+  --logo-ridge-b: #00f5ff;
+  --logo-ridge-c: #00f5ff;
+  --logo-ridge-hi: #ffffff;
+  --logo-word-a: #ffffff;
+  --logo-word-b: #00f5ff;
+  --logo-word-c: #00f5ff;
 }
 
 [data-theme="low-contrast"] {
@@ -176,6 +209,17 @@
   --focus-ring: #a6ccd3;
   --radius-card: 14px;
   --hairline-opacity: 0.6;
+  --logo-crest-a: #8fb0b6;
+  --logo-crest-b: #74949c;
+  --logo-flame-a: #b8808f;
+  --logo-flame-b: #9a6875;
+  --logo-ridge-a: #d3e6e9;
+  --logo-ridge-b: #9dc4cc;
+  --logo-ridge-c: #7fa8b1;
+  --logo-ridge-hi: #eaf4f6;
+  --logo-word-a: #d3dbe6;
+  --logo-word-b: #a3c3ca;
+  --logo-word-c: #b9d6db;
 }
 
 @theme inline {
@@ -623,6 +667,430 @@ a {
   stroke-dasharray: 120;
   stroke-dashoffset: 8;
   transition: stroke-dashoffset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------ logo lockup */
+
+/* The emblem and wordmark are pure geometry, so they carry no raster edges and
+   repaint with the four palettes above. Sizing is driven by one number. */
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.6rem;
+  outline-offset: 3px;
+}
+
+.logo-link:hover .retraced-lockup {
+  transform: translateY(-1px) scale(1.018);
+}
+
+.logo-link:hover .retraced-emblem,
+.logo-link:focus-visible .retraced-emblem {
+  filter: drop-shadow(0 3px 11px color-mix(in srgb, var(--logo-ridge-b) 46%, transparent));
+}
+
+.logo-link:hover .retraced-wordmark-script {
+  color: var(--logo-word-c);
+}
+
+[data-theme="high-contrast"] .logo-link:hover .retraced-emblem,
+[data-theme="high-contrast"] .logo-link:focus-visible .retraced-emblem {
+  filter: none;
+}
+
+.retraced-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: left center;
+}
+
+.retraced-lockup:hover {
+  transform: translateY(-1px) scale(1.018);
+}
+
+.retraced-lockup:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.retraced-emblem {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--logo-crest-b) 26%, transparent));
+  transition: filter 320ms ease;
+}
+
+.retraced-lockup:hover .retraced-emblem {
+  filter: drop-shadow(0 3px 11px color-mix(in srgb, var(--logo-ridge-b) 46%, transparent));
+}
+
+[data-theme="high-contrast"] .retraced-emblem,
+[data-theme="high-contrast"] .retraced-lockup:hover .retraced-emblem {
+  filter: none;
+}
+
+/* The wordmark: architectural "Re" hands over to the calligraphic "traced".
+   Both sit on one baseline, so the word reads as a single gesture. */
+.retraced-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.retraced-wordmark-arch {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--logo-word-a);
+  padding-right: 0.012em;
+}
+
+.retraced-wordmark-script {
+  font-family: var(--font-calligraphy);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.16em;
+  line-height: 0.86;
+  letter-spacing: 0.004em;
+  color: var(--logo-word-b);
+  margin-left: -0.045em;
+  transition: color 320ms ease;
+}
+
+.retraced-wordmark-tint {
+  color: var(--logo-word-b);
+  background-image: linear-gradient(
+    100deg,
+    var(--logo-word-b) 0%,
+    var(--logo-word-c) 58%,
+    var(--logo-word-b) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@supports not (-webkit-background-clip: text) {
+  .retraced-wordmark-tint {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+  }
+}
+
+/* Forced colours mode replaces the gradient with a single system colour so the
+   word stays legible on any user palette. */
+@media (forced-colors: active) {
+  .retraced-wordmark-tint {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    color: CanvasText;
+  }
+}
+
+.retraced-lockup:hover .retraced-wordmark-script {
+  color: var(--logo-word-c);
+}
+
+[data-theme="high-contrast"] .retraced-wordmark-tint {
+  background-image: none;
+  -webkit-text-fill-color: var(--logo-word-b);
+}
+
+/* ------------------------------------------------ tactile interaction layer */
+
+/* Soft spring elevation shared by buttons and cards. Transform only, so the
+   cost stays on the compositor and no layout is recalculated. */
+.spring-lift {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease,
+    background-color 260ms ease;
+  will-change: transform;
+}
+
+.spring-lift:hover {
+  transform: translateY(-2px);
+}
+
+.spring-lift:active {
+  transform: translateY(0) scale(0.994);
+  transition-duration: 90ms;
+}
+
+/* Border-luminance sweep drawn with two conic gradients on a pseudo element.
+   Hover ramps opacity; nothing about the element's box changes. */
+.sweep {
+  position: relative;
+  isolation: isolate;
+}
+
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  background: conic-gradient(
+    from calc(var(--sweep-angle, 0deg)),
+    transparent 0turn,
+    color-mix(in srgb, var(--scan) 82%, transparent) 0.09turn,
+    color-mix(in srgb, var(--logo-flame-a) 66%, transparent) 0.18turn,
+    transparent 0.3turn
+  );
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.sweep:hover::after,
+.sweep:focus-visible::after {
+  opacity: 1;
+  animation: sweep-rotate 4.5s linear infinite;
+}
+
+[data-theme="high-contrast"] .sweep::after {
+  display: none;
+}
+
+/* Magnetic pull for primary calls to action. Custom properties are written by
+   Magnetic, and the transform is composited, so the gesture never re-renders
+   React. */
+.magnetic {
+  transform: translate3d(var(--pull-x, 0px), var(--pull-y, 0px), 0);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magnetic:has(> a:active),
+.magnetic:has(> button:active) {
+  transform: translate3d(var(--pull-x, 0px), calc(var(--pull-y, 0px) + 1px), 0) scale(0.994);
+  transition-duration: 90ms;
+}
+
+/* Nav links: an underline that grows from the leading edge, cross-fading into
+   a pill for the active item. The underline is a pseudo element, so the row
+   never shifts. */
+.nav-link {
+  position: relative;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease;
+}
+
+.nav-link::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.28rem;
+  height: 1.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--scan), var(--logo-ridge-b));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.9;
+}
+
+.nav-link:hover::before,
+.nav-link:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.nav-link[data-active="true"]::before {
+  transform: scaleX(0);
+}
+
+[data-theme="high-contrast"] .nav-link::before {
+  height: 2px;
+  background: var(--ink);
+}
+
+/* Cursor-tracked spotlight. --mx and --my are written by the pointer handler
+   in one place, so cards only need this class and a data attribute. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Negative z-index keeps the wash above the card fill but behind every
+     child, so copy stays at full contrast. Safe because `.spotlight` is its
+     own stacking context. */
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--scan) 15%, transparent),
+    transparent 68%
+  );
+}
+
+.spotlight:hover::before,
+.spotlight:focus-within::before {
+  opacity: 1;
+}
+
+[data-theme="light"] .spotlight::before {
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--scan) 11%, transparent),
+    transparent 66%
+  );
+}
+
+[data-theme="high-contrast"] .spotlight::before {
+  display: none;
+}
+
+
+/* Ridge and minutiae hover: the group dims, the hovered path and its connected
+   ridges brighten, and the node pulses. Applied to the explorer SVGs. */
+.ridge-hover .ridge-line {
+  transition:
+    opacity 200ms ease,
+    stroke-width 200ms ease,
+    filter 200ms ease;
+}
+
+.ridge-hover.has-focus .ridge-line {
+  opacity: 0.26;
+}
+
+.ridge-hover.has-focus .ridge-line.is-lit {
+  opacity: 1;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--scan) 62%, transparent));
+}
+
+.minutia-node {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.minutia-node.is-hot {
+  transform: scale(1.85);
+}
+
+.minutia-node.is-dim {
+  opacity: 0.3;
+}
+
+.minutia-node.is-hot > .minutia-halo {
+  animation: minutia-pulse 1.5s ease-out infinite;
+}
+
+[data-theme="high-contrast"] .minutia-node.is-hot > .minutia-halo,
+[data-theme="high-contrast"] .ridge-hover.has-focus .ridge-line.is-lit {
+  animation: none;
+  filter: none;
+}
+
+/* The hero print answers the pointer with a slow optical push, so the ridge
+   surface feels like a lens rather than a picture. */
+.fingerprint-visor > svg {
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+.fingerprint-visor:hover > svg {
+  transform: scale(1.007);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fingerprint-visor:hover > svg {
+    transform: none;
+  }
+}
+
+/* Ledger rows, presets and mode toggles: a warm wash and a hairline lift. */
+.row-tactile {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+
+.row-tactile:hover {
+  background-color: color-mix(in srgb, var(--surface-hover) 78%, transparent);
+  border-color: color-mix(in srgb, var(--line-strong) 90%, transparent);
+}
+
+.row-tactile:hover .row-tactile-chevron {
+  transform: translateX(3px);
+  opacity: 1;
+}
+
+.row-tactile-chevron {
+  transform: translateX(0);
+  opacity: 0.5;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+@keyframes sweep-rotate {
+  to {
+    --sweep-angle: 360deg;
+  }
+}
+
+@keyframes minutia-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@property --sweep-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spring-lift:hover,
+  .retraced-lockup:hover {
+    transform: none;
+  }
+  .sweep:hover::after,
+  .sweep:focus-visible::after,
+  .minutia-node.is-hot > .minutia-halo {
+    animation: none;
+  }
+  .spotlight::before {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------ fingerprint */

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthForm } from "@/components/auth/auth-form";
 
@@ -14,9 +13,7 @@ export default function LoginPage() {
       title="Sign in to the lab."
       subtitle="An account turns on the audit ledger, the subject directory, and receipt exports."
     >
-      <Suspense fallback={<div className="h-72" />}>
-        <AuthForm mode="signin" />
-      </Suspense>
+      <AuthForm mode="signin" />
     </AuthShell>
   );
 }

@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { BrandLockup } from "@/components/brand/gms-mark";
+import { RetracedLogo } from "@/components/RetracedLogo";
 import { ControlsDrawer } from "@/components/controls-drawer";
 import { Button } from "@/components/ui/button";
 import {
@@ -146,10 +146,10 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-5 sm:px-8">
         <Link
           href="/"
-          className="shrink-0 rounded-lg transition-opacity hover:opacity-95"
-          aria-label="Retraced home"
+          className="logo-link shrink-0 rounded-lg focus-visible:outline-none"
+          aria-label="Retraced, back to overview"
         >
-          <BrandLockup />
+          <RetracedLogo size={30} />
         </Link>
 
         <nav className="ml-5 hidden items-center gap-0.5 lg:flex" aria-label="Primary">
@@ -161,20 +161,15 @@ export function SiteHeader() {
                 href={item.href}
                 data-plain-link
                 aria-current={active ? "page" : undefined}
+                data-active={active ? "true" : "false"}
                 className={cn(
-                  "relative rounded-full px-3 py-1.5 text-[13px] transition-colors",
+                  "nav-link relative rounded-full px-3 py-1.5 text-[13px]",
                   active
                     ? "bg-surface-hover text-ink"
                     : "text-ink-muted hover:bg-surface/60 hover:text-ink",
                 )}
               >
                 {item.label}
-                {active ? (
-                  <span
-                    className="absolute inset-x-3 -bottom-px h-px rounded-full bg-scan"
-                    aria-hidden="true"
-                  />
-                ) : null}
               </Link>
             );
           })}
@@ -284,7 +279,7 @@ export function SiteHeader() {
               <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button asChild variant="scan" size="sm" className="hidden sm:inline-flex">
+              <Button asChild variant="scan" size="sm" className="sweep hidden sm:inline-flex">
                 <Link href="/signup">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Create account
@@ -326,10 +321,10 @@ export function SiteHeader() {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors",
+                      "row-tactile flex items-center justify-between rounded-lg border border-transparent px-3 py-2.5 text-sm",
                       active
                         ? "bg-surface-hover text-ink"
-                        : "text-ink-muted hover:bg-surface-hover hover:text-ink",
+                        : "text-ink-muted hover:text-ink",
                     )}
                   >
                     {item.label}
@@ -342,7 +337,7 @@ export function SiteHeader() {
                   <Button asChild variant="outline" size="sm" className="flex-1">
                     <Link href="/login">Sign in</Link>
                   </Button>
-                  <Button asChild variant="scan" size="sm" className="flex-1">
+                  <Button asChild variant="scan" size="sm" className="sweep flex-1">
                     <Link href="/signup">Create account</Link>
                   </Button>
                 </div>

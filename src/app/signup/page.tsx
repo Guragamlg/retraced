@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthForm } from "@/components/auth/auth-form";
 
@@ -14,9 +13,7 @@ export default function SignupPage() {
       title="Create a lab account."
       subtitle="One account per operator. Scans stay private to you through row level security."
     >
-      <Suspense fallback={<div className="h-72" />}>
-        <AuthForm mode="signup" />
-      </Suspense>
+      <AuthForm mode="signup" />
     </AuthShell>
   );
 }
