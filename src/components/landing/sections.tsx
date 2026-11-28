@@ -23,6 +23,8 @@ import { Reveal, DrawnRule } from "@/components/motion/reveal";
 import { GroupedBars, RocChart } from "@/components/charts/benchmark-charts";
 import { QuickScanPreview } from "@/components/studio/quick-scan";
 import { FALLBACK_METRICS, MODEL_LIST, type FallbackMetrics } from "@/lib/models";
+import { PlainGuide } from "@/components/plain-guide";
+import { PLAIN } from "@/lib/copy";
 import { cn, formatBytes } from "@/lib/utils";
 
 /* ------------------------------------------------------------- bento grid */
@@ -73,7 +75,12 @@ export function BentoArchitecture() {
         <SectionHeading
           index="01"
           eyebrow="architecture"
-          title="Four decisions that make the pipeline honest."
+          title={
+            <>
+              Four decisions that make the pipeline{" "}
+              <span className="calligraphy text-[1.07em] leading-[0.9]">honest</span>.
+            </>
+          }
           description="Every claim below is a property of the code you can open, not a marketing line added afterwards."
         />
       </Reveal>
@@ -173,7 +180,13 @@ export function QuickScanSection() {
           description="The same engine that powers the full workbench, embedded without a sign in. Samples are bundled so nobody has to find a fingerprint photo to test the claim."
         />
       </Reveal>
-      <Reveal delay={0.08} className="mt-8">
+      <PlainGuide
+        className="mt-6"
+        eyebrow={PLAIN.landing.eyebrow}
+        lead={PLAIN.landing.lead}
+        steps={PLAIN.landing.steps}
+      />
+      <Reveal delay={0.08} className="mt-5">
         <QuickScanPreview />
       </Reveal>
     </section>
@@ -208,7 +221,12 @@ export function BenchmarkSection({ metrics }: { metrics?: FallbackMetrics }) {
         <SectionHeading
           index="03"
           eyebrow="ISO/IEC 19795 audit"
-          title="The numbers behind the two engines."
+          title={
+            <>
+              The numbers behind the{" "}
+              <span className="calligraphy text-[1.07em] leading-[0.9]">two engines</span>.
+            </>
+          }
           description="Accuracy on the full validation split, a 300 sample verification holdout, and the equal error rate for each model. Sizes are on disk after quantization."
         />
       </Reveal>
@@ -337,7 +355,8 @@ export function ConversionBand() {
                 ready when you are
               </Badge>
               <h2 className="max-w-xl text-[clamp(1.7rem,3vw,2.4rem)] font-semibold leading-[1.08] text-ink">
-                Run a verification, keep the receipt, and leave with a hash.
+                Run a verification, keep the receipt, and leave with a{" "}
+                <span className="calligraphy text-[1.07em] leading-[0.9]">hash</span>.
               </h2>
               <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-ink-muted">
                 An account adds the audit ledger, the subject directory, and exports.

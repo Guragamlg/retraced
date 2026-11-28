@@ -24,6 +24,10 @@ import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/c
 import type { EnrolledSubjectRow, ScanLogRow } from "@/lib/supabase/types";
 import { GroupedBars, RocChart } from "@/components/charts/benchmark-charts";
 import { FALLBACK_METRICS, MODELS } from "@/lib/models";
+import { PlainGuide } from "@/components/plain-guide";
+import { RidgeExplorer } from "@/components/ridge-explorer";
+import { useCopy } from "@/components/theme/language-provider";
+import { PLAIN } from "@/lib/copy";
 import { cn, formatDate, formatMs } from "@/lib/utils";
 
 type Props = {
@@ -39,6 +43,7 @@ const MODE_LABEL: Record<string, string> = {
 
 export function DashboardClient({ initialLogs, initialSubjects }: Props) {
   const { user, profile, ready } = useAuth();
+  const { simple } = useCopy();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -237,7 +242,7 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
     <div className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mono-label">audit ledger</p>
+          <p className="mono-label">{simple ? "your saved scans" : "audit ledger"}</p>
           <h1 className="mt-1 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold text-ink">
             {profile?.full_name ? `${profile.full_name}'s lab` : "Verification ledger"}
           </h1>
@@ -268,8 +273,15 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
         </div>
       </div>
 
+      <PlainGuide
+        className="mt-5"
+        eyebrow={PLAIN.dashboard.eyebrow}
+        lead={PLAIN.dashboard.lead}
+        steps={PLAIN.dashboard.steps}
+      />
+
       {/* KPI cards */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi
           icon={ShieldCheck}
           label="total verifications"
@@ -320,6 +332,11 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
           </div>
         </div>
       </div>
+
+      {/* Interactive ridge telemetry */}
+      <section className="mt-6" aria-label="Live ridge telemetry">
+        <RidgeExplorer />
+      </section>
 
       {/* Ledger */}
       <section className="mt-6">
@@ -436,7 +453,9 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
                 {!filtered.length ? (
                   <tr>
                     <td colSpan={8} className="px-3 py-10 text-center">
-                      <p className="text-[13px] text-ink">No rows match yet</p>
+                      <p className="text-[13px] text-ink">
+                        {simple ? PLAIN.dashboard.empty : "No rows match yet"}
+                      </p>
                       <p className="mt-1 text-[12px] text-ink-muted">
                         Run a verification in the workbench and save it to fill the ledger.
                       </p>

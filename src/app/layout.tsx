@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { LanguageProvider } from "@/components/theme/language-provider";
 import { AmbientField } from "@/components/ambient-field";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -55,17 +56,18 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-const themeBootstrap = `(function(){try{var t=localStorage.getItem("retraced-theme");var a=["dark","light","high-contrast","low-contrast"];if(!t||a.indexOf(t)===-1){t="dark";}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=(t==="light"?"light":"dark");}catch(e){document.documentElement.dataset.theme="dark";}})();`;
+const themeBootstrap = `(function(){try{var t=localStorage.getItem("retraced-theme");var a=["dark","light","high-contrast","low-contrast"];if(!t||a.indexOf(t)===-1){t="dark";}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=(t==="light"?"light":"dark");var l=localStorage.getItem("retraced-language");if(l!=="simple"&&l!=="standard"){l="standard";}document.documentElement.dataset.language=l;}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.language="standard";}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-language="standard" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>
             <ToastProvider>
               <a
                 href="#main"
@@ -82,8 +84,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </main>
                 <SiteFooter />
               </div>
-            </ToastProvider>
-          </AuthProvider>
+              </ToastProvider>
+            </AuthProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

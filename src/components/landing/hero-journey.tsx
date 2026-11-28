@@ -13,6 +13,8 @@ import {
 } from "framer-motion";
 import { ArrowRight, Fingerprint, ScanLine, ShieldCheck, Sparkles } from "lucide-react";
 import { FingerprintVisor } from "@/components/fingerprint-visor";
+import { useCopy } from "@/components/theme/language-provider";
+import { PLAIN } from "@/lib/copy";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
@@ -28,6 +30,7 @@ const BEATS = [
   {
     id: "capture",
     kicker: "Beat 01, capture",
+    accent: "a print arrives",
     title: "A ridge map arrives at 240 by 320.",
     body: "Your camera or a file becomes a single-channel grayscale image inside this tab. No upload, no server queue.",
     meta: ["input", "grayscale", "0 bytes sent"],
@@ -35,6 +38,7 @@ const BEATS = [
   {
     id: "enhance",
     kicker: "Beat 02, optical sweep",
+    accent: "worn ridges return",
     title: "CLAHE pulls the worn ridges back up.",
     body: "Eight by eight tiles, clip limit 2.0. Dry and labor-worn prints recover their structure before a single tensor is built.",
     meta: ["CLAHE", "8 x 8 tiles", "clip 2.0"],
@@ -42,6 +46,7 @@ const BEATS = [
   {
     id: "minutiae",
     kicker: "Beat 03, minutiae lock",
+    accent: "two readers agree",
     title: "Two models read the same ridges.",
     body: "MobileNetV2 answers in about 8 ms. ResNet50 takes about 34 ms and checks its work. You see both answers and whether they agree.",
     meta: ["MobileNetV2", "ResNet50", "consensus"],
@@ -49,6 +54,7 @@ const BEATS = [
   {
     id: "seal",
     kicker: "Beat 04, verified seal",
+    accent: "a receipt is sealed",
     title: "A receipt you can print and keep.",
     body: "Timestamp, verification hash, confidence spread, and the school seal. The image never left your machine.",
     meta: ["verified", "sha-256", "printable"],
@@ -57,6 +63,7 @@ const BEATS = [
 
 export function HeroJourney() {
   const reduce = useReducedMotion();
+  const { simple } = useCopy();
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -111,11 +118,14 @@ export function HeroJourney() {
             </div>
 
             <h1 className="text-[clamp(2.4rem,3.6vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink">
-              The fingerprint never leaves the browser.
+              The fingerprint{" "}
+              <span className="calligraphy text-[1.06em] leading-[0.9]">never</span>{" "}
+              leaves the browser.
             </h1>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-muted">
-              Retraced runs two quantized neural networks on the visitor's own machine.
-              Nine megabytes of weights, one web assembly runtime, zero image upload.
+              {simple
+                ? PLAIN.landing.heroLead
+                : "Retraced runs two quantized neural networks on the visitor's own machine. Nine megabytes of weights, one web assembly runtime, zero image upload."}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -144,8 +154,13 @@ export function HeroJourney() {
                   }}
                   transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-scan">
-                    {beat.kicker}
+                  <p className="flex items-baseline gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-scan">
+                      {beat.kicker}
+                    </span>
+                    <span className="calligraphy text-[13px] leading-none text-ink-faint">
+                      {beat.accent}
+                    </span>
                   </p>
                   <h2 className="mt-2 text-[1.06rem] font-medium leading-snug text-ink">
                     {beat.title}
@@ -220,6 +235,7 @@ export function HeroJourney() {
 export function HeroStatic() {
   const one = useMotionValue(1);
   const zero = useMotionValue(0);
+  const { simple } = useCopy();
 
   return (
     <section className="relative px-5 pb-14 pt-24 sm:px-8 lg:hidden">
@@ -229,11 +245,14 @@ export function HeroStatic() {
           edge biometrics lab
         </Badge>
         <h1 className="text-[clamp(2.1rem,8vw,2.9rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-ink">
-          The fingerprint never leaves the browser.
+          The fingerprint{" "}
+          <span className="calligraphy text-[1.06em] leading-[0.9]">never</span>{" "}
+          leaves the browser.
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
-          Two quantized networks run on your own device. Nine megabytes of weights,
-          one web assembly runtime, zero image upload.
+          {simple
+            ? PLAIN.landing.heroLead
+            : "Two quantized networks run on your own device. Nine megabytes of weights, one web assembly runtime, zero image upload."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg" variant="scan">

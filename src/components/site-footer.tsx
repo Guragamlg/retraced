@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { ChevronDown, Github, Globe2 } from "lucide-react";
 import { GmsMark } from "@/components/brand/gms-mark";
+import { RetracedWordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
 
 export function SiteFooter() {
@@ -15,8 +16,11 @@ export function SiteFooter() {
             <div className="flex items-start gap-3">
               <GmsMark size={44} />
               <div>
-                <p className="font-display text-[15px] font-semibold text-ink">
-                  Retraced, Edge Biometrics Lab
+                <p className="flex flex-wrap items-center gap-1.5">
+                  <RetracedWordmark size={18} />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint">
+                    Edge Biometrics Lab
+                  </span>
                 </p>
                 <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-ink-muted">
                   A student engineering project at GEMS Millennium School, Sharjah.

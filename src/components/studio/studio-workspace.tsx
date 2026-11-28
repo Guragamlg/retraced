@@ -11,6 +11,9 @@ import { ClaheCompare } from "@/components/studio/clahe-slider";
 import { VerificationReceipt } from "@/components/studio/verification-receipt";
 import { InclusionPanel } from "@/components/studio/inclusion-panel";
 import { Badge, Meter } from "@/components/ui/misc";
+import { PlainGuide } from "@/components/plain-guide";
+import { useCopy } from "@/components/theme/language-provider";
+import { PLAIN } from "@/lib/copy";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/components/ui/toast";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -19,6 +22,7 @@ import { cn, formatBytes } from "@/lib/utils";
 export function StudioWorkspace() {
   const scanner = useScanner();
   const { user } = useAuth();
+  const { simple } = useCopy();
   const { toast } = useToast();
   const [saving, setSaving] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
@@ -100,11 +104,19 @@ export function StudioWorkspace() {
             Overview
           </Link>
           <h1 className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold text-ink">
-            Biometric workbench
+            {simple ? (
+              <>
+                Check a fingerprint,{" "}
+                <span className="calligraphy text-[1.08em] leading-[0.9]">step by step</span>
+              </>
+            ) : (
+              "Biometric workbench"
+            )}
           </h1>
           <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-ink-muted">
-            Two quantized networks, CLAHE preprocessing and a printable dossier. Every byte of
-            pixel data is processed in this tab.
+            {simple
+              ? "Pick a print, clean up the faded lines, then see who it matches. Nothing you pick is uploaded."
+              : "Two quantized networks, CLAHE preprocessing and a printable dossier. Every byte of pixel data is processed in this tab."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -125,16 +137,30 @@ export function StudioWorkspace() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 xl:grid-cols-12">
+      <PlainGuide
+        className="mt-5"
+        eyebrow={PLAIN.studio.eyebrow}
+        lead={PLAIN.studio.lead}
+        steps={PLAIN.studio.steps}
+      />
+
+      <div className={cn("grid gap-4 xl:grid-cols-12", simple ? "mt-4" : "mt-6")}>
         {/* Left column, capture */}
         <div className="space-y-4 xl:col-span-3">
           <section className="card-surface top-light p-3.5">
-            <p className="mono-label mb-2.5">capture source</p>
+            <p className="mono-label mb-2.5">
+              {simple ? "Step 1, the picture" : "capture source"}
+            </p>
             <CapturePanel scanner={scanner} />
           </section>
 
           <section className="card-surface top-light p-3.5">
             <EnginePanel scanner={scanner} />
+            {simple ? (
+              <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-muted">
+                {PLAIN.studio.guideLabels.modeHint}
+              </p>
+            ) : null}
           </section>
         </div>
 
@@ -142,7 +168,9 @@ export function StudioWorkspace() {
         <div className="space-y-4 xl:col-span-5">
           <section className="card-surface top-light p-3.5">
             <div className="mb-2.5 flex items-center justify-between">
-              <p className="mono-label">preprocessing preview</p>
+              <p className="mono-label">
+                {simple ? "Step 2, clean up the lines" : "preprocessing preview"}
+              </p>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-faint">
                   clahe
@@ -242,7 +270,9 @@ export function StudioWorkspace() {
         {/* Right column, results */}
         <div className="space-y-4 xl:col-span-4">
           <section className="card-surface top-light p-3.5">
-            <p className="mono-label mb-2.5">live results</p>
+            <p className="mono-label mb-2.5">
+              {simple ? "Step 3, who it matches" : "live results"}
+            </p>
             <ResultsPanel
               record={scanner.record}
               busy={scanner.busy}
@@ -274,12 +304,18 @@ export function StudioWorkspace() {
             </span>{" "}
             in Supabase Storage and the engines start automatically:
           </p>
-          <ul className="mt-2 grid gap-1 font-mono text-[11px] text-ink-muted sm:grid-cols-2">
-            <li>light_model_q.onnx · 9.33 MB</li>
-            <li>heavy_model_q.onnx · 23.94 MB</li>
-            <li>label_map.json · index to subject</li>
-            <li>ppt_metrics_report.json · benchmark report</li>
-          </ul>
+          {simple ? (
+            <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+              {PLAIN.studio.awaiting.body}
+            </p>
+          ) : (
+            <ul className="mt-2 grid gap-1 font-mono text-[11px] text-ink-muted sm:grid-cols-2">
+              <li>light_model_q.onnx · 9.33 MB</li>
+              <li>heavy_model_q.onnx · 23.94 MB</li>
+              <li>label_map.json · index to subject</li>
+              <li>ppt_metrics_report.json · optional</li>
+            </ul>
+          )}
           <p className="mt-2 font-mono text-[10px] text-ink-faint">
             Bucket size limit {formatBytes(104857600, 0)}, public read, authenticated write.
           </p>

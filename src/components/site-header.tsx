@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLockup } from "@/components/brand/gms-mark";
-import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { ControlsDrawer } from "@/components/controls-drawer";
 import { Button } from "@/components/ui/button";
 import {
   avatarUrlFor,
@@ -26,12 +26,38 @@ import {
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 
-const NAV = [
-  { href: "/", label: "Overview" },
-  { href: "/studio", label: "Live workbench" },
-  { href: "/#benchmarks", label: "Benchmarks" },
-  { href: "/dashboard", label: "Dashboard" },
+type NavItem = {
+  href: string;
+  label: string;
+  /** Exact pathname this item owns. Anchor items own a section, not a route. */
+  route: string;
+  anchor?: string;
+};
+
+const NAV: NavItem[] = [
+  { href: "/", label: "Overview", route: "/" },
+  { href: "/studio", label: "Live workbench", route: "/studio" },
+  { href: "/#benchmarks", label: "Benchmarks", route: "/", anchor: "benchmarks" },
+  { href: "/dashboard", label: "Dashboard", route: "/dashboard" },
 ];
+
+/**
+ * Resolves exactly one active item.
+ *
+ * The previous logic matched with startsWith against a href that still carried
+ * "#benchmarks", so the anchor item and every route item that shared a prefix
+ * could light up together. Here each route item claims only its own pathname
+ * and the anchor item is claimed separately, by scroll position on "/".
+ */
+function activeHref(pathname: string, anchorInView: string | null) {
+  if (pathname.startsWith("/studio")) return "/studio";
+  if (pathname.startsWith("/dashboard")) return "/dashboard";
+  if (pathname === "/") {
+    if (anchorInView === "benchmarks") return "/#benchmarks";
+    return "/";
+  }
+  return "";
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -41,6 +67,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [profileOpen, setProfileOpen] = React.useState(false);
+  const [anchorInView, setAnchorInView] = React.useState<string | null>(null);
   const profileRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -55,18 +82,49 @@ export function SiteHeader() {
     setProfileOpen(false);
   }, [pathname]);
 
+  // Scroll spy is scoped to the landing page. On every other route there is no
+  // benchmark section to claim, so the observer never mounts.
+  React.useEffect(() => {
+    if (pathname !== "/") {
+      setAnchorInView(null);
+      return;
+    }
+    const target = document.getElementById("benchmarks");
+    if (!target || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setAnchorInView(entry?.isIntersecting ? "benchmarks" : null);
+      },
+      // A narrow band near the top of the viewport, so the item claims the
+      // navigation only while the section actually occupies the reading area.
+      { rootMargin: "-25% 0px -45% 0px", threshold: 0 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [pathname]);
+
   React.useEffect(() => {
     if (!profileOpen) return;
     const onPointerDown = (event: PointerEvent) => {
       if (!profileRef.current?.contains(event.target as Node)) setProfileOpen(false);
     };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setProfileOpen(false);
+    };
     document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [profileOpen]);
 
   const avatar = avatarUrlFor(user, profile);
   const name = displayNameFor(user, profile);
   const provider = providerLabelFor(user);
+  const current = activeHref(pathname, anchorInView);
 
   async function handleSignOut() {
     await signOut();
@@ -79,47 +137,51 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 transition-colors duration-300",
+        "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300",
         scrolled
-          ? "border-b border-line/80 bg-canvas/80 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/65"
+          ? "border-b border-line/80 bg-canvas/80 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/65"
           : "border-b border-transparent bg-transparent",
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-5 sm:px-8">
         <Link
           href="/"
-          className="shrink-0 rounded-lg transition-opacity hover:opacity-90"
+          className="shrink-0 rounded-lg transition-opacity hover:opacity-95"
           aria-label="Retraced home"
         >
           <BrandLockup />
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Primary">
+        <nav className="ml-5 hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {NAV.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href.split("#")[0]) && item.href !== "/";
+            const active = current === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 data-plain-link
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-[13px] transition-colors",
+                  "relative rounded-full px-3 py-1.5 text-[13px] transition-colors",
                   active
                     ? "bg-surface-hover text-ink"
                     : "text-ink-muted hover:bg-surface/60 hover:text-ink",
                 )}
               >
                 {item.label}
+                {active ? (
+                  <span
+                    className="absolute inset-x-3 -bottom-px h-px rounded-full bg-scan"
+                    aria-hidden="true"
+                  />
+                ) : null}
               </Link>
             );
           })}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <ThemeSwitcher />
+          <ControlsDrawer />
 
           {ready && user ? (
             <div className="relative" ref={profileRef}>
@@ -222,7 +284,7 @@ export function SiteHeader() {
               <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
                 <Link href="/login">Sign in</Link>
               </Button>
-              <Button asChild variant="scan" size="sm">
+              <Button asChild variant="scan" size="sm" className="hidden sm:inline-flex">
                 <Link href="/signup">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Create account
@@ -234,9 +296,10 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-muted lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-muted transition-colors hover:text-ink lg:hidden"
             aria-expanded={menuOpen}
-            aria-label="Open navigation"
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           >
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -246,6 +309,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {menuOpen ? (
           <motion.nav
+            id="mobile-nav"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -254,22 +318,34 @@ export function SiteHeader() {
             aria-label="Mobile"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3">
-              {NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-lg px-3 py-2.5 text-sm text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {NAV.map((item) => {
+                const active = current === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors",
+                      active
+                        ? "bg-surface-hover text-ink"
+                        : "text-ink-muted hover:bg-surface-hover hover:text-ink",
+                    )}
+                  >
+                    {item.label}
+                    {active ? <span className="h-1.5 w-1.5 rounded-full bg-scan" /> : null}
+                  </Link>
+                );
+              })}
               {!user ? (
-                <Link
-                  href="/login"
-                  className="rounded-lg px-3 py-2.5 text-sm text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
-                >
-                  Sign in
-                </Link>
+                <div className="mt-1 flex gap-2 border-t border-line pt-3">
+                  <Button asChild variant="outline" size="sm" className="flex-1">
+                    <Link href="/login">Sign in</Link>
+                  </Button>
+                  <Button asChild variant="scan" size="sm" className="flex-1">
+                    <Link href="/signup">Create account</Link>
+                  </Button>
+                </div>
               ) : null}
             </div>
           </motion.nav>

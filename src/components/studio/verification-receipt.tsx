@@ -90,7 +90,7 @@ export function VerificationReceipt({ record }: { record: ScanRecord }) {
             <div className="flex items-center gap-2.5">
               <GmsMark size={34} />
               <div>
-                <p className="font-display text-[13.5px] font-semibold text-ink">
+                <p className="calligraphy-seal text-[19px] leading-none">
                   Verification Dossier
                 </p>
                 <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-faint">
