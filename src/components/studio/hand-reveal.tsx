@@ -62,7 +62,11 @@ export function HandReveal({
   const [ready, setReady] = React.useState(false);
   const stageRef = React.useRef<HTMLDivElement>(null);
   const settledRef = React.useRef(false);
-  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  // The loop closes over the callback for this capture only. Keeping it in a ref
+  // means a new inline callback on the parent's next render cannot restart a
+  // reveal that is already halfway down the hand.
+  const settledHandler = React.useRef(onSettled);
+  settledHandler.current = onSettled;
 
   // Turning the capture into an alpha mask keeps the print theme-aware (CSS
   // paints the accent colour through the mask) and lets every later frame be a
@@ -102,7 +106,7 @@ export function HandReveal({
       stage.style.setProperty("--beam", phase === "settled" ? "1" : "0");
       if (phase === "settled" && !settledRef.current) {
         settledRef.current = true;
-        onSettled?.();
+        settledHandler.current?.();
       }
       return;
     }
@@ -116,19 +120,19 @@ export function HandReveal({
     const tick = (now: number) => {
       if (!start) start = now;
       const elapsed = Math.min(1, (now - start) / duration);
-      // Slow off the fingertip, slower into the heel: a reader never drops a frame.
+      // Slow off the first ridge, slower into the heel: the eye follows the ink.
       const eased = 1 - Math.pow(1 - elapsed, 2.1);
       stage.style.setProperty("--beam", eased.toFixed(4));
       if (elapsed < 1) {
         frame = requestAnimationFrame(tick);
       } else {
         settledRef.current = true;
-        onSettled?.();
+        settledHandler.current?.();
       }
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [phase, onSettled, gray]);
+  }, [phase, gray]);
 
   const dots = React.useMemo(
     () =>
@@ -161,20 +165,10 @@ export function HandReveal({
             phase === "empty"
               ? "An empty hand outline, waiting for a fingerprint"
               : phase === "scanning"
-                ? "A fingerprint drawing itself onto the index fingertip"
-                : "A fingerprint rendered on the index fingertip, ready to read"
+                ? "A fingerprint drawing itself onto the palm"
+                : "A fingerprint rendered on the palm, ready to read"
           }
         >
-          <defs>
-            <filter id={`bloom-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="7" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
           <path
             d={OUTLINE}
             fill="none"
