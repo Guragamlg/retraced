@@ -873,9 +873,11 @@ a {
 
 /* The constellation staggers on one variable per node, so the build-up is paint
    work rather than a React render on every scroll tick. */
+/* Animated with opacity rather than the CSS `r` geometry property, which not
+   every engine has shipped. The ring's growth is handled by the node's own
+   transform, which is compositor work everywhere. */
 .minutia-ring {
   opacity: calc(var(--local, 0) * 0.8);
-  r: calc(5px + (1 - var(--local, 0)) * 8px);
 }
 
 .minutia-core {
@@ -1113,6 +1115,14 @@ a {
 [data-theme="high-contrast"] .hand-print-glow,
 [data-theme="high-contrast"] .hand-beam-glow {
   display: none;
+}
+
+/* High contrast drops the heat haze from the telemetry chips too: the chip
+   still lights up, it just does it with a solid border and full ink. */
+[data-theme="high-contrast"] .telemetry-chip {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
