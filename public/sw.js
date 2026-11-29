@@ -8,7 +8,7 @@ const SHELL_CACHE = "retraced-shell-v1";
 // Bumped when the runtime file set changes. A returning visitor otherwise keeps
 // serving the previous onnxruntime-web glue module from cache forever, which is
 // a version mismatch against whatever binary the page now asks for.
-const RUNTIME_CACHE = "retraced-runtime-v2";
+const RUNTIME_CACHE = "retraced-runtime-v3";
 
 const SHELL_ASSETS = ["/", "/studio", "/manifest.webmanifest", "/gms-logo.png", "/icon.svg"];
 

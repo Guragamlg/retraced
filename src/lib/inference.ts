@@ -9,6 +9,13 @@ type OrtModule = typeof OrtTypes;
 let ortPromise: Promise<OrtModule> | null = null;
 
 /**
+ * Where the runtime files live. Kept in one place so the copy script, the error
+ * message and the loader cannot drift apart. The numeric segment retires the
+ * unqualified URL that browsers cached as a failed import.
+ */
+export const ORT_WASM_PATH = "/ort/1/";
+
+/**
  * Loads ONNX Runtime Web on demand. The WASM binaries are served from our own
  * origin at /ort so the same paths work in dev and on Vercel, and the
  * threading probe keeps single-threaded browsers working.
@@ -21,7 +28,14 @@ export async function getOrt(): Promise<OrtModule> {
     // Served from our own origin, which is what the postinstall copy puts in
     // public/ort. The bundle resolves the jsep pair by name, so both the glue
     // module and the binary have to be there.
-    ort.env.wasm.wasmPaths = "/ort/";
+    //
+    // The /1/ segment is not decoration. The unqualified path was published as
+    // a 404 with a one day cache header before the files were copied, and a
+    // browser that has seen a dynamic import fail will not try that URL again.
+    // Versioning the directory retires the poisoned URL instead of asking the
+    // reader to clear a cache.
+    ort.env.wasm.wasmPaths = ORT_WASM_PATH;
+
     ort.env.wasm.simd = true;
 
     // Threads need SharedArrayBuffer, which needs cross origin isolation. Off
@@ -342,9 +356,12 @@ export async function loadModel(
     });
   } catch (error) {
     sessions.delete(id);
+    const detail = error instanceof Error ? error.message : "Unknown runtime error.";
     throw new Error(
-      `The ${id === "mobilenet_v2" ? "Edge Fast" : "Forensic Deep"} graph could not be created. ${
-        error instanceof Error ? error.message : "Unknown runtime error."
+      `The ${id === "mobilenet_v2" ? "Edge Fast" : "Forensic Deep"} graph could not be created. ${detail}${
+        /no available backend|dynamically imported module|Failed to fetch/i.test(detail)
+          ? ` The runtime under ${ORT_WASM_PATH} did not load.`
+          : ""
       }`,
     );
   }

@@ -17,20 +17,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/ort/:path*.wasm",
+        source: "/ort/:version/:path*.wasm",
         headers: [
-          // Not content hashed: these names change meaning whenever
-          // onnxruntime-web is bumped, so they revalidate instead of caching
-          // forever. A stale glue module against a new binary is exactly the
-          // mismatch this configuration exists to prevent.
-          { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
+          // The path carries the runtime version, so these bytes cannot change
+          // under the same URL. A bump publishes a new directory next to the
+          // old one, which is also what retires a URL a browser remembers as a
+          // failed import.
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
           { key: "Content-Type", value: "application/wasm" },
         ],
       },
       {
-        source: "/ort/:path*.mjs",
+        source: "/ort/:version/:path*.mjs",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
           { key: "Content-Type", value: "text/javascript; charset=utf-8" },
         ],
       },
