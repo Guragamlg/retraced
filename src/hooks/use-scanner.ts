@@ -243,7 +243,7 @@ export function useScanner() {
     [commit],
   );
 
-  /** A base64 frame from a vendor daemon or a keyboard-wedge file drop. */
+  /** A base64 frame from a vendor daemon on the workstation. */
   const ingestBridgePayload = React.useCallback(
     async (payload: string, label: string) => {
       setError(null);

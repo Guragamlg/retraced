@@ -131,7 +131,7 @@ function EquityDrawer() {
         className="flex w-full items-center gap-3 px-4 py-3 text-left"
       >
         <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">
-          access and equity, 10.2
+          access and equity
         </span>
         <span className="hidden h-px flex-1 bg-line sm:block" />
         <span className="ml-auto text-[12px] text-ink-muted sm:ml-0">
@@ -153,8 +153,8 @@ function EquityDrawer() {
               <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                 Zero cost edge
               </span>
-              Inference runs on the visitor's CPU. No GPU rental, no per-scan billing,
-              no proprietary reader to buy.
+              Inference runs on the visitor's CPU. Any reader that plugs in will do, and
+              there is no per-scan billing.
             </p>
             <p>
               <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">

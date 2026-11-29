@@ -14,6 +14,12 @@ type Props = {
   sealProgress: MotionValue<number>;
   /** Renders the callout labels when true. */
   showCallouts?: boolean;
+  /**
+   * Enables the per minutia hover readout. It is the only interaction on this
+   * component that re-renders React, so the landing hero leaves it off and the
+   * guide surface turns it on.
+   */
+  interactive?: boolean;
   className?: string;
   compact?: boolean;
 };
@@ -52,6 +58,7 @@ export function FingerprintVisor({
   constellationProgress,
   sealProgress,
   showCallouts = true,
+  interactive = false,
   className,
   compact = false,
 }: Props) {
@@ -107,11 +114,15 @@ export function FingerprintVisor({
     return lit;
   }, [hot, geometry.minutiae, geometry.ridges]);
 
+  const baseLayer = React.useMemo(
+    () => geometry.ridges.map((ridge) => ridge.d).join(" "),
+    [geometry.ridges],
+  );
+
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const scanId = `visor-scan-${uid}`;
   const sealId = `visor-seal-${uid}`;
   const clipId = `visor-clip-${uid}`;
-  const glowId = `visor-glow-${uid}`;
 
   return (
     <div className={cn("fingerprint-visor relative select-none", className)}>
@@ -136,13 +147,6 @@ export function FingerprintVisor({
           <clipPath id={clipId}>
             <path d={geometry.outline} />
           </clipPath>
-          <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
 
         {/* Precision optical viewfinder */}
@@ -171,8 +175,9 @@ export function FingerprintVisor({
         />
 
         <g clipPath={`url(#${clipId})`}>
-          {/* Worn base layer. Individual paths, because hovering a minutia lifts
-              exactly three of them. */}
+          {/* Worn base layer. Individual paths only when a hover can lift one of
+              them; otherwise the whole layer is a single merged path, which is
+              three hundred fewer nodes for the browser to style. */}
           <g
             className={cn("ridge-hover", litRidges && "has-focus")}
             fill="none"
@@ -181,13 +186,17 @@ export function FingerprintVisor({
             strokeLinecap="round"
             style={{ strokeOpacity: "calc(0.16 + var(--sweep) * 0.34)" }}
           >
-            {geometry.ridges.map((ridge, index) => (
-              <path
-                key={`base-${index}`}
-                d={ridge.d}
-                className={cn("ridge-line", litRidges?.has(index) && "is-lit")}
-              />
-            ))}
+            {interactive ? (
+              geometry.ridges.map((ridge, index) => (
+                <path
+                  key={`base-${index}`}
+                  d={ridge.d}
+                  className={cn("ridge-line", litRidges?.has(index) && "is-lit")}
+                />
+              ))
+            ) : (
+              <path d={baseLayer} className="ridge-line" />
+            )}
           </g>
 
           {/* Enhanced layer. Three merged paths instead of fifty six, revealed
@@ -222,26 +231,23 @@ export function FingerprintVisor({
 
         {/* Minutiae constellation. Each node carries its own delay, so the
             stagger is a per-node CSS variable rather than a React render. */}
-        <g
-          className="constellation"
-          style={{ opacity: "var(--constellation)", filter: `url(#${glowId})` }}
-        >
+        <g className="constellation" style={{ opacity: "var(--constellation)" }}>
           {geometry.minutiae.map((minutia, index) => {
             const delay = index * 0.08;
             return (
               <g
                 key={`minutia-${index}`}
-                className="minutia-node cursor-pointer"
+                className={cn("minutia-node", interactive && "cursor-pointer")}
                 data-hot={hot === index ? "true" : "false"}
                 style={
                   {
-                    pointerEvents: "auto",
+                    pointerEvents: interactive ? "auto" : "none",
                     "--local": `min(1, max(0, (var(--constellation) - ${delay}) / 0.4))`,
                   } as React.CSSProperties
                 }
                 aria-hidden="true"
-                onMouseEnter={() => setHot(index)}
-                onMouseLeave={() => setHot(null)}
+                onMouseEnter={interactive ? () => setHot(index) : undefined}
+                onMouseLeave={interactive ? () => setHot(null) : undefined}
               >
                 <circle cx={minutia.x} cy={minutia.y} r={16} fill="transparent" />
                 {hot === index ? (

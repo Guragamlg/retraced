@@ -3,22 +3,19 @@
 /**
  * Fingerprint reader bridge.
  *
- * A plug-in reader (USB optical, HID, or a vendor daemon on the workstation)
- * shows up to the browser in one of three ways, and all three are handled here
- * without asking the operator to install anything else:
+ * A plug-in reader reaches a browser in one of two ways, and both are handled
+ * here without asking the operator to install anything else:
  *
  * 1. WebHID. The page opens the device, reads input reports, and understands
  *    the common capture report layouts. Futronic, DigitalPersona and ZKTeco
  *    readers all expose a bulk capture report on the vendor usage page.
  * 2. Local bridge. A vendor daemon printing base64 frames to a small local
  *    endpoint, which is what most school lab readers ship with.
- * 3. Keyboard wedge. Many optical readers type a scan id and press Enter. The
- *    wedge listener turns that into a scan request.
  *
  * Nothing here talks to a server. Every frame stays in the tab.
  */
 
-export type ReaderKind = "webhid" | "bridge" | "wedge" | "none";
+export type ReaderKind = "webhid" | "bridge" | "none";
 
 export type HidFilter = { vendorId: number; productId?: number; name: string };
 
