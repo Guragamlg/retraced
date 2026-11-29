@@ -56,7 +56,7 @@ Upload these four files to the public `models` bucket in Supabase Storage:
 | `label_map.json` | index to subject id, object or array form |
 | `ppt_metrics_report.json` | optional benchmark report |
 
-The workbench reads the graph's own input dimensions, so a different input resolution still works. Normalisation and softmax are expected inside the graph; a logits-only graph falls back to a local softmax.
+The scanner reads the graph's own input dimensions, so a different input resolution still works. Normalisation and softmax are expected inside the graph; a logits-only graph falls back to a local softmax.
 
 Until the weights land in the bucket, `/studio` and the landing scan panel stay fully interactive (reader, file, reveal, CLAHE preview, tensor contract, receipt layout) but show an "awaiting weights" state instead of a verdict. One command closes that gap:
 

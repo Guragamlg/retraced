@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Embedded scanner on the landing page. Same pipeline and the same reveal as
- * the workbench, trimmed to one action so a visitor can test the claim in two
+ * the scanner, trimmed to one action so a visitor can test the claim in two
  * clicks.
  */
 export function QuickScanPreview() {
@@ -112,7 +112,7 @@ export function QuickScanPreview() {
               href="/studio"
               className="ml-auto inline-flex items-center gap-1 text-[12px] text-ink-muted transition-colors hover:text-ink"
             >
-              Full workbench
+              Full scanner
               <ArrowUpRight className="h-3 w-3" />
             </Link>
           </div>

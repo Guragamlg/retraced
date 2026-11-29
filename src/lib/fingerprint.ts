@@ -7,7 +7,7 @@
  * with authentic endings, splits and worn patches, deterministic per seed.
  *
  * Everything is computed in a 512 x 620 design space so the SVG marks line up
- * across the hero, the workbench preview and the receipt.
+ * across the hero, the scanner preview and the receipt.
  */
 
 export const PRINT_WIDTH = 512;

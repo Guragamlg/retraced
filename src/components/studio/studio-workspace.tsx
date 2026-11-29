@@ -20,7 +20,7 @@ import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/c
 import { cn } from "@/lib/utils";
 
 /**
- * The workbench, in three stages rather than three columns.
+ * The scanner, in three stages rather than three columns.
  *
  * A first-time operator only has to answer one question at a time: what am I
  * scanning, how clean is the print, who does it match. Advanced panels sit
@@ -213,19 +213,19 @@ export function StudioWorkspace() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-12">
         {/* Stage one: the reader, and the hand it fills. */}
-        <section className="card-surface top-light p-3.5 lg:col-span-4">
+        <section className="card-surface top-light order-2 p-3.5 lg:order-1 lg:col-span-4">
           <p className="mono-label mb-2.5">source</p>
           <CapturePanel scanner={scanner} />
         </section>
 
-        <section className="card-surface top-light flex flex-col p-3.5 lg:col-span-4">
+        <section className="card-surface top-light order-1 flex flex-col p-3.5 lg:order-2 lg:col-span-4">
           <div className="mb-2 flex items-center justify-between">
             <p className="mono-label">the hand</p>
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
               {scanner.origin === "reader" ? "live reader" : scanner.source ? "file" : "waiting"}
             </span>
           </div>
-          <div className="mx-auto w-full max-w-[248px] flex-1">
+          <div className="mx-auto w-full max-w-[290px] flex-1 sm:max-w-[320px] lg:max-w-[262px]">
             <HandReveal
               gray={scanner.cropped}
               phase={scanner.reveal}
@@ -253,7 +253,7 @@ export function StudioWorkspace() {
         </section>
 
         {/* Stage two: the verdict. */}
-        <section className="card-surface top-light p-3.5 lg:col-span-4">
+        <section className="card-surface top-light order-3 p-3.5 lg:col-span-4">
           <div className="mb-2.5 flex items-center justify-between">
             <p className="mono-label">verdict</p>
             {scanner.record ? (

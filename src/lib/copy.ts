@@ -108,7 +108,7 @@ export const PLAIN = {
         jargon: { term: "subject directory", plain: "the people list" },
       },
     ] satisfies GuideStep[],
-    empty: "No scans saved yet. Run one in the workbench and press save.",
+    empty: "No scans saved yet. Run one in the scanner and press save.",
   },
 
   glossary: [

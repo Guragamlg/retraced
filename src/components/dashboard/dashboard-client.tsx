@@ -457,7 +457,7 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
                         {simple ? PLAIN.dashboard.empty : "No rows match yet"}
                       </p>
                       <p className="mt-1 text-[12px] text-ink-muted">
-                        Run a verification in the workbench and save it to fill the ledger.
+                        Run a scan and save it to fill the ledger.
                       </p>
                     </td>
                   </tr>
@@ -626,7 +626,7 @@ function SubjectDirectory({
           </div>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
             Dataset labels from label_map.json usually arrive as opaque codes. Map them to a
-            person and a cohort so the workbench prints a name instead of a number.
+            person and a cohort so the ledger prints a name instead of a number.
           </p>
 
           {open ? (

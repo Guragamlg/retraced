@@ -66,12 +66,12 @@ export function AuthShell({
             scanning needs no account, only saving the ledger does. */}
         <div className="mt-6 max-w-sm border-t border-line pt-5">
           <p className="text-[12.5px] leading-relaxed text-ink-muted">
-            No account needed to try it. The workbench runs on this device and keeps nothing.
+            No account needed to try it. The scanner runs on this device and keeps nothing.
           </p>
           <Button asChild variant="subtle" size="sm" className="sweep mt-2.5">
             <Link href="/studio">
               <ScanLine className="h-3.5 w-3.5" />
-              Open the Guest Workbench
+              Open the scanner
             </Link>
           </Button>
         </div>

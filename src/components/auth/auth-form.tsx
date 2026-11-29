@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 type Mode = "signin" | "signup";
 
 const PROVIDER_NOTICE =
-  "OAuth provider awaiting client ID in Supabase Auth settings. Email sign-in and Guest Workbench are ready to use right now.";
+  "OAuth provider awaiting client ID in Supabase Auth settings. Email sign-in and the scanner are ready to use right now.";
 
 function passwordStrength(value: string) {
   let score = 0;
@@ -114,7 +114,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         setError(null);
       } else {
         setError(
-          "That sign-in attempt did not complete. Email sign-in and the Guest Workbench both work right now.",
+          "That sign-in attempt did not complete. Email sign-in and the scanner both work right now.",
         );
       }
       return;

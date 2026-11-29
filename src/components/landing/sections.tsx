@@ -144,7 +144,7 @@ export function QuickScanSection() {
         <SectionHeading
           eyebrow="try it here"
           title="Drop a print on this page and watch it read."
-          description="The same engine as the workbench, without a sign in. Bundled prints are there so nobody has to find a fingerprint photo to check the claim."
+          description="The same engine as the full scanner, without a sign in. Bundled prints are there so nobody has to find a fingerprint photo to check the claim."
         />
       </Reveal>
       <Reveal delay={0.06} className="mt-6">
