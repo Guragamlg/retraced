@@ -35,8 +35,13 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
   const [deviceError, setDeviceError] = React.useState<string | null>(null);
   const [bridge, setBridge] = React.useState("");
   const [bridgeSaved, setBridgeSaved] = React.useState(false);
+  // Feature detection cannot run during the server render, so the first paint
+  // stays neutral and the capability lands after mount. Without this the page
+  // would hydrate a different sentence than it rendered.
+  const [hidReady, setHidReady] = React.useState<boolean | null>(null);
 
   React.useEffect(() => {
+    setHidReady(webHidSupported());
     const stored = window.localStorage.getItem(BRIDGE_KEY);
     if (stored) {
       setBridge(stored);
@@ -156,15 +161,15 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
               variant="scan"
               className="w-full"
               onClick={() => void pair()}
-              disabled={pairing || !webHidSupported()}
+              disabled={pairing || hidReady === false}
             >
               {pairing ? <Spinner /> : <Fingerprint className="h-3.5 w-3.5" />}
               {pairing ? "Opening the reader" : "Connect reader"}
             </Button>
             <p className="font-mono text-[9.5px] leading-relaxed text-ink-faint">
-              {webHidSupported()
-                ? "Chrome or Edge on the lab machine. Pair once per session; the reader streams a frame every time a finger lands."
-                : "This browser does not expose WebHID. Use Chrome or Edge, or the local bridge underneath."}
+              {hidReady === false
+                ? "This browser does not expose WebHID. Use Chrome or Edge, or the local bridge underneath."
+                : "Chrome or Edge on the lab machine. Pair once per session; the reader streams a frame every time a finger lands."}
             </p>
           </div>
         )}
@@ -276,25 +281,23 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
             no reader needed
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid gap-1.5">
           {scanner.samplePrints.slice(0, 3).map((sample) => (
             <button
               key={sample.id}
               type="button"
               onClick={() => void scanner.loadSample(sample)}
               className={cn(
-                "row-tactile rounded-lg border px-2 py-1.5 text-left",
+                "row-tactile flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left",
                 scanner.sourceLabel === sample.label
                   ? "border-scan/60 bg-scan/[0.07]"
                   : "border-line bg-canvas-deep/40 hover:border-line-strong",
               )}
               title={sample.note}
             >
-              <span className="block font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
-                {sample.id.replace("sample-", "print ")}
-              </span>
-              <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
-                {sample.note}
+              <span className="truncate text-[11.5px] text-ink-muted">{sample.note}</span>
+              <span className="shrink-0 font-mono text-[8.5px] uppercase tracking-[0.08em] text-ink-faint">
+                {sample.id.replace("sample-", "p")}
               </span>
             </button>
           ))}

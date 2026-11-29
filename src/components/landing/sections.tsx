@@ -25,7 +25,7 @@ const PIPELINE = [
 export function PipelineStrip() {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
-      <ol className="grid gap-2 sm:grid-cols-5">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {PIPELINE.map((step, index) => {
           const Icon = step.icon;
           return (

@@ -70,11 +70,26 @@ export function SiteHeader() {
   const [anchorInView, setAnchorInView] = React.useState<string | null>(null);
   const profileRef = React.useRef<HTMLDivElement>(null);
 
+  // The bar only has two states, so the listener flips one boolean at the
+  // threshold and never writes during scroll past it.
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setScrolled((current) => {
+          const next = window.scrollY > 12;
+          return current === next ? current : next;
+        });
+      });
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   React.useEffect(() => {

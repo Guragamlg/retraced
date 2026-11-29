@@ -138,13 +138,13 @@ export function StudioWorkspace() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="scan">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-scan">
             <ShieldCheck className="h-3 w-3" />
             nothing uploaded
-          </Badge>
+          </span>
           <Link
             href="/#benchmarks"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint transition-colors hover:text-ink"
           >
             <BookOpen className="h-3 w-3" />
             numbers
