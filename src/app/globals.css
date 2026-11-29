@@ -1139,6 +1139,18 @@ a {
   }
 }
 
+/* The beat copy fades four times over the whole story, so it is promoted once
+   and the fade stays on the compositor instead of re-rasterising text. */
+.beat-panel {
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat-panel {
+    transition: none;
+  }
+}
+
 @keyframes tip-breathe {
   0%,
   100% {
