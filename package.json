@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "postinstall": "node scripts/copy-ort-wasm.mjs"
+    "postinstall": "node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('public/ort',{recursive:true});for(const f of fs.readdirSync('node_modules/onnxruntime-web/dist'))if(f.endsWith('.wasm')||f.endsWith('.mjs'))fs.copyFileSync(path.join('node_modules/onnxruntime-web/dist',f),path.join('public/ort',f))\"",
+    "prebuild": "node scripts/copy-ort-wasm.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",

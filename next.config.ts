@@ -19,14 +19,18 @@ const nextConfig: NextConfig = {
       {
         source: "/ort/:path*.wasm",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          // Not content hashed: these names change meaning whenever
+          // onnxruntime-web is bumped, so they revalidate instead of caching
+          // forever. A stale glue module against a new binary is exactly the
+          // mismatch this configuration exists to prevent.
+          { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
           { key: "Content-Type", value: "application/wasm" },
         ],
       },
       {
         source: "/ort/:path*.mjs",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
           { key: "Content-Type", value: "text/javascript; charset=utf-8" },
         ],
       },

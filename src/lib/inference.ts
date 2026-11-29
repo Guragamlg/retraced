@@ -17,10 +17,20 @@ export async function getOrt(): Promise<OrtModule> {
   if (ortPromise) return ortPromise;
   ortPromise = (async () => {
     const ort = await import("onnxruntime-web");
+
+    // Served from our own origin, which is what the postinstall copy puts in
+    // public/ort. The bundle resolves the jsep pair by name, so both the glue
+    // module and the binary have to be there.
     ort.env.wasm.wasmPaths = "/ort/";
-    ort.env.wasm.numThreads = 1;
     ort.env.wasm.simd = true;
+
+    // Threads need SharedArrayBuffer, which needs cross origin isolation. Off
+    // it, asking for more than one thread makes the runtime request a worker
+    // it cannot spawn, which is a second way to end up with no backend.
+    ort.env.wasm.numThreads =
+      typeof crossOriginIsolated !== "undefined" && crossOriginIsolated ? 4 : 1;
     ort.env.wasm.proxy = false;
+
     ort.env.logLevel = "error";
     return ort;
   })();
