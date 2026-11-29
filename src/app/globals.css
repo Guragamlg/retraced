@@ -312,11 +312,6 @@ a {
 
 /* --------------------------------------------------------------- surfaces */
 
-.hairline {
-  border: 1px solid var(--line);
-  border-top-color: color-mix(in srgb, var(--glass-edge) 100%, var(--line));
-}
-
 .glass-panel {
   background: var(--glass);
   -webkit-backdrop-filter: blur(20px) saturate(155%);
@@ -351,24 +346,6 @@ a {
 
 [data-theme="high-contrast"] .card-surface {
   background: var(--surface);
-  border: 2px solid var(--line-strong);
-  box-shadow: none;
-}
-
-/* A card that carries the scanning accent, used where a panel is the subject
-   of the page rather than a container for it. */
-.card-scan {
-  border-color: color-mix(in srgb, var(--scan) 34%, var(--line));
-  box-shadow: var(--glow-scan), inset 0 1px 0 0 color-mix(in srgb, var(--glass-edge) 90%, transparent);
-}
-
-.card-seal {
-  border-color: color-mix(in srgb, var(--seal) 32%, var(--line));
-  box-shadow: var(--glow-seal), inset 0 1px 0 0 color-mix(in srgb, var(--glass-edge) 90%, transparent);
-}
-
-[data-theme="high-contrast"] .card-scan,
-[data-theme="high-contrast"] .card-seal {
   border: 2px solid var(--line-strong);
   box-shadow: none;
 }
@@ -423,7 +400,6 @@ a {
     radial-gradient(46rem 34rem at 92% 8%, var(--mesh-b), transparent 60%),
     radial-gradient(34rem 26rem at 68% 62%, var(--mesh-c), transparent 66%),
     radial-gradient(40rem 30rem at 50% 108%, var(--mesh-a), transparent 64%);
-  filter: saturate(118%);
   animation: mesh-breathe 26s ease-in-out infinite;
 }
 
@@ -441,7 +417,6 @@ a {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--scan) 22%, transparent);
   animation: ring-expand 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  will-change: transform, opacity;
 }
 
 .ambient-ring:nth-child(2) {
@@ -458,7 +433,6 @@ a {
   inset: 0;
   opacity: 0.32;
   animation: crosshair-drift 44s ease-in-out infinite;
-  will-change: transform;
 }
 
 /* Biometric coordinate particles. Tiny, sparse, and never over the copy. */
@@ -474,9 +448,7 @@ a {
   height: 3px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--scan) 70%, transparent);
-  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--scan) 35%, transparent);
   animation: particle-float 22s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 .ambient-grid {
@@ -505,7 +477,6 @@ a {
   position: absolute;
   border-radius: 999px;
   filter: blur(70px);
-  will-change: transform;
 }
 
 [data-theme="high-contrast"] .ambient-grid,
@@ -519,7 +490,6 @@ a {
 
 [data-theme="high-contrast"] .ambient-mesh {
   animation: none;
-  filter: none;
   opacity: 0.35;
 }
 
@@ -539,7 +509,7 @@ a {
 }
 
 [data-theme="light"] .ambient-mesh {
-  filter: saturate(132%);
+  opacity: 0.92;
 }
 
 /* --------------------------------------------------- calligraphic accents */
@@ -709,26 +679,6 @@ a {
 }
 
 /* ------------------------------------------------ tactile interaction layer */
-
-/* Soft spring elevation shared by buttons and cards. Transform only, so the
-   cost stays on the compositor and no layout is recalculated. */
-.spring-lift {
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms ease,
-    border-color 260ms ease,
-    background-color 260ms ease;
-  will-change: transform;
-}
-
-.spring-lift:hover {
-  transform: translateY(-2px);
-}
-
-.spring-lift:active {
-  transform: translateY(0) scale(0.994);
-  transition-duration: 90ms;
-}
 
 /* Border-luminance sweep drawn with two conic gradients on a pseudo element.
    Hover ramps opacity; nothing about the element's box changes. */
@@ -921,27 +871,44 @@ a {
   transform-origin: center;
 }
 
-.minutia-node.is-hot {
-  transform: scale(1.85);
+/* The constellation staggers on one variable per node, so the build-up is paint
+   work rather than a React render on every scroll tick. */
+.minutia-ring {
+  opacity: calc(var(--local, 0) * 0.8);
+  r: calc(5px + (1 - var(--local, 0)) * 8px);
 }
 
-.minutia-node.is-dim {
-  opacity: 0.3;
+.minutia-core {
+  opacity: var(--local, 0);
+}
+
+.minutia-callout {
+  opacity: calc(var(--local, 0) * 0.9);
+}
+
+.minutia-callout path {
+  stroke-dasharray: 42;
+  stroke-dashoffset: calc(42 * (1 - var(--local, 0)));
+}
+
+.minutia-node.is-hot {
+  transform: scale(1.85);
 }
 
 .minutia-node.is-hot > .minutia-halo {
   animation: minutia-pulse 1.5s ease-out infinite;
 }
 
-/* The dot alone is a small target, so the whole node group is the hit area. */
-.fingerprint-visor .minutia-node {
-  pointer-events: auto;
-}
-
-[data-theme="high-contrast"] .minutia-node.is-hot > .minutia-halo,
-[data-theme="high-contrast"] .ridge-hover.has-focus .ridge-line.is-lit {
-  animation: none;
-  filter: none;
+/* Telemetry chips light up from the same sweep value the print uses. */
+.telemetry-chip {
+  border-color: color-mix(in srgb, var(--scan) 40%, transparent);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: color-mix(in srgb, var(--ink) calc(var(--on, 0) * 100%), var(--ink-faint));
+  border-color: color-mix(
+    in srgb,
+    var(--scan) calc(var(--on, 0) * 100%),
+    color-mix(in srgb, var(--line) 60%, transparent)
+  );
 }
 
 /* The hero print answers the pointer with a slow optical push, so the ridge
@@ -1015,7 +982,6 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spring-lift:hover,
   .retraced-lockup:hover {
     transform: none;
   }
@@ -1029,6 +995,161 @@ a {
   }
 }
 
+/* ------------------------------------------------------------ hand reveal */
+
+/* One value drives the whole reveal: `--beam`, written by a single rAF loop on
+   the stage. The print clip and the beam position both read it, so they can
+   never disagree, and every frame is a paint-level clip plus a compositor
+   translate. A phone holds the same cadence as a laptop. */
+.hand-stage {
+  --beam: 0;
+  /* The reveal edge, as a percentage of the hand box: the print's own top edge
+     at rest, its own bottom edge when the scan is complete. */
+  --edge: calc(20% + 62% * var(--beam));
+}
+
+.hand-print-layer {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 calc(100% - var(--edge)) 0);
+}
+
+.hand-print-ink {
+  position: absolute;
+  left: 21.5%;
+  top: 19.5%;
+  width: 57%;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(152deg, var(--scan), color-mix(in srgb, var(--scan) 58%, var(--logo-flame-a)));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.hand-stage.is-scanning .hand-print-ink,
+.hand-stage.is-settled .hand-print-ink {
+  opacity: 0.95;
+}
+
+.hand-print-glow {
+  position: absolute;
+  left: 8%;
+  top: 6%;
+  width: 66%;
+  aspect-ratio: 1 / 1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 46% 46%, color-mix(in srgb, var(--scan) 26%, transparent), transparent 68%);
+  opacity: 0;
+  transition: opacity 560ms ease;
+}
+
+.hand-stage.is-scanning .hand-print-glow,
+.hand-stage.is-settled .hand-print-glow {
+  opacity: 1;
+}
+
+.hand-beam {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(0, var(--edge), 0);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  will-change: transform;
+}
+
+.hand-stage.is-scanning .hand-beam {
+  opacity: 1;
+}
+
+.hand-beam-glow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 34px;
+  margin-top: -34px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--scan) 26%, transparent));
+}
+
+.hand-beam-line {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: linear-gradient(90deg, transparent, var(--scan) 18%, var(--scan) 82%, transparent);
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--scan) 42%, transparent);
+}
+
+.hand-outline {
+  opacity: 0.8;
+  transition: opacity 400ms ease;
+}
+
+.hand-stage.is-scanning .hand-outline {
+  opacity: 1;
+}
+
+.hand-tip circle:not([stroke]) {
+  animation: tip-breathe 2.8s ease-in-out infinite;
+}
+
+.hand-stage.is-scanning .hand-tip circle:not([stroke]) {
+  animation-duration: 1.1s;
+}
+
+.hand-tip circle[stroke] {
+  transition: opacity 400ms ease;
+}
+
+.hand-settle {
+  animation: settle-ring 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-theme="high-contrast"] .hand-print-glow,
+[data-theme="high-contrast"] .hand-beam-glow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-tip circle:not([stroke]) {
+    animation: none;
+  }
+  .hand-settle {
+    animation: none;
+  }
+  .hand-print-ink,
+  .hand-print-glow,
+  .hand-beam {
+    transition: none;
+  }
+}
+
+@keyframes tip-breathe {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes settle-ring {
+  from {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+  to {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+}
+
 /* ------------------------------------------------------------ fingerprint */
 
 .ridge-line {
@@ -1037,21 +1158,15 @@ a {
 }
 
 .mask-sweep {
-  mask-image: linear-gradient(180deg, #000 0%, #000 var(--sweep, 50%), transparent var(--sweep, 50%));
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 0%,
-    #000 var(--sweep, 50%),
-    transparent var(--sweep, 50%)
-  );
+  --edge: calc(var(--sweep, 0) * 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 var(--edge), transparent var(--edge));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 var(--edge), transparent var(--edge));
 }
 
-.paper-texture {
-  background-image:
-    radial-gradient(var(--grid-dot) 0.6px, transparent 0.6px),
-    radial-gradient(var(--grid-dot) 0.6px, transparent 0.6px);
-  background-size: 22px 22px, 22px 22px;
-  background-position: 0 0, 11px 11px;
+/* The beam rides the same variable and fades out over the last two percent, so
+   it exits rather than parking on the heel of the print. */
+.sweep-beam {
+  opacity: calc(var(--sweep, 0) * 6);
 }
 
 /* -------------------------------------------------------------- utilities */
@@ -1073,15 +1188,6 @@ a {
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background: var(--line-strong);
   border-radius: 99px;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 @keyframes drift {

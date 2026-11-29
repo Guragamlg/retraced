@@ -27,6 +27,7 @@ import {
   type Prediction,
 } from "@/lib/inference";
 import { MODELS, MODEL_FILES, type FallbackMetrics, type ModelId } from "@/lib/models";
+import { bridgePayloadToFile, dataUrlToFile, frameToDataUrl } from "@/lib/scanner-device";
 import { sha256Hex } from "@/lib/utils";
 
 export type ScanMode = "mobilenet_v2" | "resnet50" | "consensus";
@@ -72,6 +73,9 @@ export type ScanRecord = {
 
 export type LoadStatus = "idle" | "downloading" | "initialising" | "cached" | "error";
 
+/** Where the current capture came from. Readers verify on their own. */
+export type CaptureOrigin = "reader" | "file" | "sample";
+
 type ProgressState = Record<ModelId, { ratio: number; status: LoadStatus; message?: string }>;
 
 const SAMPLE_PRINTS = [
@@ -102,6 +106,9 @@ export function useScanner() {
     resnet50: { ratio: 0, status: "idle" },
   });
   const [elapsed, setElapsed] = React.useState(0);
+  const [reveal, setReveal] = React.useState<"empty" | "scanning" | "settled">("empty");
+  const [origin, setOrigin] = React.useState<CaptureOrigin>("file");
+  const queued = React.useRef<ScanMode | null>(null);
 
   const assetsChecked = React.useRef(false);
 
@@ -176,58 +183,104 @@ export function useScanner() {
     [labels],
   );
 
-  const loadSource = React.useCallback(async (file: File) => {
-    setError(null);
-    try {
-      const loaded = await loadImageFile(file, file.name);
-      setSource(loaded);
-      setSourceLabel(file.name);
+  /**
+   * Commits a decoded capture: swaps the print, restarts the hand reveal, and
+   * remembers where it came from so a reader frame is never mistaken for a file.
+   */
+  const commit = React.useCallback(
+    (loaded: LoadedImage, label: string, from: "reader" | "file" | "sample") => {
+      setSource((current) => {
+        if (current?.objectUrl) URL.revokeObjectURL(current.objectUrl);
+        return loaded;
+      });
+      setSourceLabel(label);
       setRecord(null);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "That image could not be read.");
-    }
+      setOrigin(from);
+      setReveal("scanning");
+    },
+    [],
+  );
+
+  const loadSource = React.useCallback(
+    async (file: File) => {
+      setError(null);
+      try {
+        const loaded = await loadImageFile(file, file.name);
+        commit(loaded, file.name, "file");
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "That image could not be read.");
+      }
+    },
+    [commit],
+  );
+
+  const loadSample = React.useCallback(
+    async (sample: (typeof SAMPLE_PRINTS)[number]) => {
+      setError(null);
+      try {
+        const loaded = await loadImageFromUrl(sample.url, sample.label);
+        commit(loaded, sample.label, "sample");
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "The sample could not be loaded.");
+      }
+    },
+    [commit],
+  );
+
+  /** A raw grey frame straight off a reader. Never touches the network. */
+  const ingestReaderFrame = React.useCallback(
+    async (frame: { pixels: Uint8Array; width: number; height: number }, readerName: string) => {
+      setError(null);
+      try {
+        const url = frameToDataUrl(frame.pixels, frame.width, frame.height);
+        if (!url) throw new Error("The reader sent a frame this tab could not paint.");
+        const loaded = await loadImageFile(await (await fetch(url)).blob(), "reader-frame.png");
+        commit(loaded, `${readerName} capture`, "reader");
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "That reader frame could not be read.");
+      }
+    },
+    [commit],
+  );
+
+  /** A base64 frame from a vendor daemon or a keyboard-wedge file drop. */
+  const ingestBridgePayload = React.useCallback(
+    async (payload: string, label: string) => {
+      setError(null);
+      try {
+        const file = bridgePayloadToFile(payload, "reader-bridge.png");
+        const loaded = await loadImageFile(file, file.name);
+        commit(loaded, label, "reader");
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "The reader payload could not be read.");
+      }
+    },
+    [commit],
+  );
+
+  /** The hand finished drawing, so the reveal hands the frame to the engines. */
+  const settle = React.useCallback(() => {
+    setReveal((current) => (current === "settled" ? current : "settled"));
   }, []);
 
-  const loadSample = React.useCallback(async (sample: (typeof SAMPLE_PRINTS)[number]) => {
-    setError(null);
-    try {
-      const loaded = await loadImageFromUrl(sample.url, sample.label);
-      setSource(loaded);
-      setSourceLabel(sample.label);
-      setRecord(null);
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The sample could not be loaded.");
-    }
-  }, []);
-
-  const captureFromVideo = React.useCallback(async (video: HTMLVideoElement) => {
-    setError(null);
-    try {
-      const width = video.videoWidth;
-      const height = video.videoHeight;
-      if (!width || !height) throw new Error("The camera has not produced a frame yet.");
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas capture is unavailable.");
-      ctx.drawImage(video, 0, 0, width, height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error("The frame could not be encoded.");
-      const file = new File([blob], "camera-capture.png", { type: "image/png" });
-      await loadSource(file);
-      setSourceLabel("Camera capture");
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Camera capture failed.");
-    }
-  }, [loadSource]);
+  // A scan from the reader verifies by itself, which is the whole point of a
+  // plug-in scanner: present a finger, get a verdict. It only queues when the
+  // engines are actually present, so a missing upload never throws at the beat.
+  React.useEffect(() => {
+    if (reveal !== "scanning" || origin !== "reader") return;
+    if (!assets?.models.mobilenet_v2.available) return;
+    queued.current = mode;
+  }, [reveal, origin, assets, mode]);
 
   const clearSource = React.useCallback(() => {
-    if (source?.objectUrl) URL.revokeObjectURL(source.objectUrl);
-    setSource(null);
+    setSource((current) => {
+      if (current?.objectUrl) URL.revokeObjectURL(current.objectUrl);
+      return null;
+    });
     setSourceLabel("No capture loaded");
     setRecord(null);
-  }, [source]);
+    setReveal("empty");
+  }, []);
 
   const ensureModel = React.useCallback(
     async (id: ModelId): Promise<LoadedModel> => {
@@ -373,6 +426,33 @@ export function useScanner() {
     [activeGray, claheEnabled, ensureModel, labelFor, mode, sourceLabel, threshold],
   );
 
+  /**
+   * Verify, but never before the print has finished drawing. A reader frame
+   * queues itself here, so the reveal plays to completion and the result lands
+   * on the beat rather than interrupting it.
+   */
+  const requestRun = React.useCallback(
+    (requested: ScanMode = mode): Promise<ScanRecord | null> | null => {
+      if (!activeGray) {
+        setError("Load a print first, from the reader or a file.");
+        return null;
+      }
+      if (reveal !== "settled") {
+        queued.current = requested;
+        return null;
+      }
+      return run(requested);
+    },
+    [activeGray, mode, reveal, run],
+  );
+
+  React.useEffect(() => {
+    if (reveal !== "settled" || !queued.current) return;
+    const requested = queued.current;
+    queued.current = null;
+    void run(requested);
+  }, [reveal, run]);
+
   const reset = React.useCallback(() => {
     setRecord(null);
     setError(null);
@@ -402,11 +482,16 @@ export function useScanner() {
     progress,
     elapsed,
     run,
+    requestRun,
     loadSource,
     loadSample,
-    captureFromVideo,
+    ingestReaderFrame,
+    ingestBridgePayload,
     clearSource,
     reset,
+    reveal,
+    settle,
+    origin,
     samplePrints: SAMPLE_PRINTS,
     modelSpecs: MODELS,
     modelFiles: MODEL_FILES,

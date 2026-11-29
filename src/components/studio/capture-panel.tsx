@@ -1,65 +1,230 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
-import { Camera, ImagePlus, RotateCcw, Upload, Video, X } from "lucide-react";
+import { Cable, Fingerprint, HardDriveDownload, ImagePlus, Plug, Radio, RotateCcw, ShieldCheck, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Spinner } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 import type { useScanner } from "@/hooks/use-scanner";
+import {
+  KNOWN_READERS,
+  parseHidReport,
+  readBridge,
+  requestReader,
+  webHidSupported,
+  type HidDeviceLike,
+} from "@/lib/scanner-device";
 
 type Scanner = ReturnType<typeof useScanner>;
 
+const BRIDGE_KEY = "retraced:bridge";
+
+/**
+ * Capture panel.
+ *
+ * A plugged-in reader is the primary source. WebHID covers readers that expose
+ * a capture report directly, a local bridge covers the ones that ship a vendor
+ * daemon, and files and bundled samples stay for testing without hardware.
+ */
 export function CapturePanel({ scanner }: { scanner: Scanner }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const videoRef = React.useRef<HTMLVideoElement>(null);
-  const streamRef = React.useRef<MediaStream | null>(null);
+  const deviceRef = React.useRef<HidDeviceLike | null>(null);
   const [dragging, setDragging] = React.useState(false);
-  const [cameraState, setCameraState] = React.useState<"idle" | "starting" | "live" | "error">(
-    "idle",
-  );
-  const [cameraError, setCameraError] = React.useState<string | null>(null);
+  const [pairing, setPairing] = React.useState(false);
+  const [connected, setConnected] = React.useState<string | null>(null);
+  const [deviceError, setDeviceError] = React.useState<string | null>(null);
+  const [bridge, setBridge] = React.useState("");
+  const [bridgeSaved, setBridgeSaved] = React.useState(false);
 
-  const stopCamera = React.useCallback(() => {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    setCameraState("idle");
+  React.useEffect(() => {
+    const stored = window.localStorage.getItem(BRIDGE_KEY);
+    if (stored) {
+      setBridge(stored);
+      setBridgeSaved(true);
+    }
   }, []);
 
-  React.useEffect(() => stopCamera, [stopCamera]);
+  const handleReport = React.useCallback(
+    (event: { data: DataView }) => {
+      const frame = parseHidReport(event.data);
+      if (!frame) return;
+      scanner.ingestReaderFrame(frame, connected ?? "reader");
+    },
+    [scanner, connected],
+  );
 
-  async function startCamera() {
-    setCameraError(null);
-    setCameraState("starting");
+  const detach = React.useCallback(async () => {
+    const device = deviceRef.current;
+    deviceRef.current = null;
+    setConnected(null);
+    if (!device) return;
+    device.oninputreport = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      setCameraState("live");
+      if (device.opened) await device.close();
+    } catch {
+      // A reader that was unplugged mid-session throws here, which is fine.
+    }
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      void detach();
+    };
+  }, [detach]);
+
+  async function pair() {
+    setDeviceError(null);
+    setPairing(true);
+    try {
+      const device = await requestReader();
+      if (!device) return;
+      await device.open();
+      device.oninputreport = handleReport;
+      deviceRef.current = device;
+      setConnected(device.productName?.trim() || "USB reader");
     } catch (caught) {
-      setCameraState("error");
-      setCameraError(
+      setDeviceError(
         caught instanceof Error
-          ? `Camera unavailable: ${caught.message}`
-          : "Camera permission was refused.",
+          ? caught.message
+          : "The browser could not open that reader. Close any vendor app that is holding it.",
+      );
+    } finally {
+      setPairing(false);
+    }
+  }
+
+  async function pullFromBridge() {
+    setDeviceError(null);
+    const endpoint = bridge.trim();
+    if (!endpoint) return;
+    try {
+      const frame = await readBridge(endpoint);
+      const payload = frame.image ?? frame.base64 ?? frame.data;
+      if (!payload) throw new Error("The bridge answered without an image.");
+      await scanner.ingestBridgePayload(payload, "Reader bridge");
+      setConnected("Local bridge");
+    } catch (caught) {
+      setDeviceError(
+        caught instanceof Error
+          ? caught.message
+          : "The bridge did not answer. Check the endpoint and that the daemon is running.",
       );
     }
   }
 
-  async function shoot() {
-    if (!videoRef.current) return;
-    await scanner.captureFromVideo(videoRef.current);
-    stopCamera();
-  }
-
   return (
     <div className="space-y-3">
+      {/* Reader -------------------------------------------------------- */}
+      <div className="rounded-xl border border-line bg-canvas-deep/30 p-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="mono-label flex items-center gap-1.5">
+            <Plug className="h-3 w-3" />
+            plug-in reader
+          </p>
+          {connected ? (
+            <Badge tone="good">
+              <Radio className="h-3 w-3" />
+              live
+            </Badge>
+          ) : (
+            <Badge>idle</Badge>
+          )}
+        </div>
+
+        {connected ? (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-good/30 bg-good/[0.06] px-2.5 py-2">
+            <div className="min-w-0">
+              <p className="truncate text-[12.5px] text-ink">{connected}</p>
+              <p className="font-mono text-[9.5px] text-ink-faint">
+                waiting for a finger. every frame stays in this tab.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void detach()}
+              className="rounded p-1 text-ink-faint transition-colors hover:text-ink"
+              aria-label="Disconnect the reader"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div className="mt-2 space-y-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="scan"
+              className="w-full"
+              onClick={() => void pair()}
+              disabled={pairing || !webHidSupported()}
+            >
+              {pairing ? <Spinner /> : <Fingerprint className="h-3.5 w-3.5" />}
+              {pairing ? "Opening the reader" : "Connect reader"}
+            </Button>
+            <p className="font-mono text-[9.5px] leading-relaxed text-ink-faint">
+              {webHidSupported()
+                ? "Chrome or Edge on the lab machine. Pair once per session; the reader streams a frame every time a finger lands."
+                : "This browser does not expose WebHID. Use Chrome or Edge, or the local bridge underneath."}
+            </p>
+          </div>
+        )}
+
+        <details className="group mt-2.5">
+          <summary className="flex cursor-pointer list-none items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-faint transition-colors hover:text-ink">
+            <Cable className="h-3 w-3" />
+            local bridge
+            <span className="ml-auto text-ink-faint/70">optional</span>
+          </summary>
+          <div className="mt-2 space-y-1.5">
+            <p className="text-[11.5px] leading-relaxed text-ink-muted">
+              For readers that ship a vendor daemon, point this at the endpoint it serves. The page
+              reads one frame per press.
+            </p>
+            <div className="flex gap-1.5">
+              <input
+                value={bridge}
+                onChange={(event) => {
+                  setBridge(event.target.value);
+                  setBridgeSaved(false);
+                }}
+                placeholder="http://127.0.0.1:8000/scan"
+                spellCheck={false}
+                className="min-w-0 flex-1 rounded-md border border-line bg-canvas px-2 py-1.5 font-mono text-[11px] text-ink placeholder:text-ink-faint/70 focus:border-scan/60 focus:outline-none"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="subtle"
+                onClick={() => {
+                  window.localStorage.setItem(BRIDGE_KEY, bridge.trim());
+                  setBridgeSaved(true);
+                  void pullFromBridge();
+                }}
+                disabled={!bridge.trim()}
+              >
+                <HardDriveDownload className="h-3.5 w-3.5" />
+                Read
+              </Button>
+            </div>
+            {bridgeSaved ? (
+              <p className="font-mono text-[9px] text-good">endpoint saved on this device</p>
+            ) : null}
+          </div>
+        </details>
+
+        <p className="mt-2 flex items-center gap-1 font-mono text-[9px] text-ink-faint">
+          <ShieldCheck className="h-3 w-3 text-scan" />
+          readers used: {KNOWN_READERS.slice(0, 3).map((reader) => reader.name).join(", ")} and similar
+        </p>
+
+        {deviceError ? (
+          <p className="mt-2 rounded-md border border-warn/40 bg-warn/10 p-2 font-mono text-[10px] leading-relaxed text-warn">
+            {deviceError}
+          </p>
+        ) : null}
+      </div>
+
+      {/* File ---------------------------------------------------------- */}
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -73,10 +238,8 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
           if (file) void scanner.loadSource(file);
         }}
         className={cn(
-          "relative flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition-colors",
-          dragging
-            ? "border-scan bg-scan/5"
-            : "border-line-strong/70 bg-canvas-deep/30 hover:border-scan/50",
+          "flex items-center gap-2.5 rounded-xl border border-dashed px-3 py-2.5 transition-colors",
+          dragging ? "border-scan bg-scan/5" : "border-line-strong/60 hover:border-scan/50",
         )}
       >
         <input
@@ -90,95 +253,48 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
             event.currentTarget.value = "";
           }}
         />
-        <span className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-ink-muted">
-          <Upload className="h-4 w-4" />
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink-muted">
+          <Upload className="h-3.5 w-3.5" />
         </span>
-        <p className="text-[13px] text-ink">Drop a fingerprint image here</p>
-        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
-          png · jpg · webp · bmp
-        </p>
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-          <Button type="button" size="sm" variant="subtle" onClick={() => inputRef.current?.click()}>
-            <ImagePlus className="h-3.5 w-3.5" />
-            Browse files
-          </Button>
-          {cameraState === "live" ? (
-            <>
-              <Button type="button" size="sm" variant="scan" onClick={shoot}>
-                <Camera className="h-3.5 w-3.5" />
-                Capture frame
-              </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={stopCamera}>
-                <X className="h-3.5 w-3.5" />
-                Stop
-              </Button>
-            </>
-          ) : (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={startCamera}
-              disabled={cameraState === "starting"}
-            >
-              {cameraState === "starting" ? <Spinner /> : <Video className="h-3.5 w-3.5" />}
-              Use camera
-            </Button>
-          )}
+        <div className="min-w-0 flex-1">
+          <p className="text-[12.5px] text-ink">Drop a print, or browse</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
+            png · jpg · webp · bmp
+          </p>
         </div>
+        <Button type="button" size="sm" variant="subtle" onClick={() => inputRef.current?.click()}>
+          <ImagePlus className="h-3.5 w-3.5" />
+          File
+        </Button>
       </div>
 
-      {cameraState === "live" ? (
-        <div className="overflow-hidden rounded-lg border border-line">
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-          <video
-            ref={videoRef}
-            playsInline
-            muted
-            className="aspect-video w-full object-cover"
-          />
-        </div>
-      ) : null}
-
-      {cameraError ? (
-        <p className="rounded-lg border border-warn/40 bg-warn/10 p-2.5 font-mono text-[10.5px] leading-relaxed text-warn">
-          {cameraError}
-        </p>
-      ) : null}
-
+      {/* Samples ------------------------------------------------------- */}
       <div>
-        <div className="mb-2 flex items-center justify-between">
-          <p className="mono-label">bundled samples</p>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-faint">
-            generated ridge maps
+        <div className="mb-1.5 flex items-center justify-between">
+          <p className="mono-label">test prints</p>
+          <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
+            no reader needed
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {scanner.samplePrints.map((sample) => (
+        <div className="grid grid-cols-3 gap-1.5">
+          {scanner.samplePrints.slice(0, 3).map((sample) => (
             <button
               key={sample.id}
               type="button"
               onClick={() => void scanner.loadSample(sample)}
               className={cn(
-                "sweep group relative overflow-hidden rounded-lg border bg-canvas-deep/50 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 active:translate-y-0",
+                "row-tactile rounded-lg border px-2 py-1.5 text-left",
                 scanner.sourceLabel === sample.label
-                  ? "border-scan/70"
-                  : "border-line hover:border-line-strong",
+                  ? "border-scan/60 bg-scan/[0.07]"
+                  : "border-line bg-canvas-deep/40 hover:border-line-strong",
               )}
               title={sample.note}
             >
-              <span className="relative block aspect-[4/5] w-full">
-                <Image
-                  src={sample.url}
-                  alt={sample.label}
-                  fill
-                  sizes="120px"
-                  className="object-cover opacity-90 transition-opacity group-hover:opacity-100"
-                  unoptimized
-                />
-              </span>
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-canvas to-transparent px-1.5 pb-1 pt-3 text-left font-mono text-[8.5px] uppercase leading-tight tracking-[0.06em] text-ink-muted">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">
                 {sample.id.replace("sample-", "print ")}
+              </span>
+              <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
+                {sample.note}
               </span>
             </button>
           ))}
@@ -189,9 +305,8 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
         <div className="flex items-center justify-between rounded-lg border border-line bg-surface px-2.5 py-2">
           <div className="min-w-0">
             <p className="truncate text-[12px] text-ink">{scanner.sourceLabel}</p>
-            <p className="font-mono text-[9.5px] text-ink-faint">
-              {scanner.source.width} x {scanner.source.height} px source ·{" "}
-              {scanner.cropped?.width ?? 0} px square crop
+            <p className="font-mono text-[9px] text-ink-faint">
+              {scanner.source.width} x {scanner.source.height} px
             </p>
           </div>
           <div className="flex items-center gap-1">
@@ -200,7 +315,7 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
               type="button"
               onClick={scanner.clearSource}
               className="rounded p-1 text-ink-faint transition-colors hover:text-ink"
-              aria-label="Clear capture"
+              aria-label="Clear the capture"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>

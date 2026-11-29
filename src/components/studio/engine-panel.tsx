@@ -6,7 +6,7 @@ import { Badge, Meter } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { cn, formatBytes } from "@/lib/utils";
 import { MODEL_FILES, MODELS, type ModelId } from "@/lib/models";
-import type { useScanner } from "@/hooks/use-scanner";
+import type { ScanMode, useScanner } from "@/hooks/use-scanner";
 
 type Scanner = ReturnType<typeof useScanner>;
 
@@ -153,6 +153,7 @@ export function ControlPanel({
   saving,
   canSave,
   signedIn,
+  compact = false,
 }: {
   scanner: Scanner;
   onRun: () => void;
@@ -160,7 +161,41 @@ export function ControlPanel({
   saving: boolean;
   canSave: boolean;
   signedIn: boolean;
+  /** The action bar variant: one row, engine choice behind a disclosure. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <label className="sr-only" htmlFor="engine-mode">
+          Execution mode
+        </label>
+        <select
+          id="engine-mode"
+          value={scanner.mode}
+          onChange={(event) => scanner.setMode(event.target.value as ScanMode)}
+          className="h-9 rounded-full border border-line bg-surface px-2.5 text-[12px] text-ink focus:border-scan/60 focus:outline-none"
+        >
+          <option value="mobilenet_v2">Edge Fast, 9.33 MB</option>
+          <option value="resnet50">Forensic Deep, 23.94 MB</option>
+          <option value="consensus">Consensus, both</option>
+        </select>
+        <Button
+          type="button"
+          variant="scan"
+          onClick={onRun}
+          disabled={scanner.busy || !scanner.cropped || scanner.reveal !== "settled"}
+          className="sweep"
+        >
+          {scanner.busy ? "Reading" : scanner.record ? "Run again" : "Run verification"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onSave} disabled={!canSave || saving}>
+          {saving ? "Saving" : signedIn ? "Save row" : "Sign in to save"}
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <div>

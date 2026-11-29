@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion, type MotionValue } from "framer-motion";
+import { useReducedMotion, type MotionValue } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { getFingerprint, PRINT_HEIGHT, PRINT_WIDTH, type Minutia } from "@/lib/fingerprint";
+import { getFingerprint, PRINT_HEIGHT, PRINT_WIDTH, ridgeBuckets, type Minutia } from "@/lib/fingerprint";
 
 type Props = {
   /** 0..1 raw to enhanced, drives the optical sweep. */
@@ -12,8 +12,6 @@ type Props = {
   constellationProgress: MotionValue<number>;
   /** 0..1 seals the print. */
   sealProgress: MotionValue<number>;
-  /** 0..1 gentle camera drift across the four beats. */
-  driftProgress?: MotionValue<number>;
   /** Renders the callout labels when true. */
   showCallouts?: boolean;
   className?: string;
@@ -40,67 +38,63 @@ function calloutPath(minutia: Minutia, side: "left" | "right") {
   };
 }
 
+/**
+ * The print itself.
+ *
+ * Progress arrives as MotionValues, and every frame is written straight to CSS
+ * custom properties on the SVG root. React never renders on a scroll tick: the
+ * sweep, the constellation and the seal are all paint-level state, so a phone
+ * runs the same choreography as a laptop instead of dropping the story down to
+ * a static image.
+ */
 export function FingerprintVisor({
   sweepProgress,
   constellationProgress,
   sealProgress,
-  driftProgress,
   showCallouts = true,
   className,
   compact = false,
 }: Props) {
   const reduce = useReducedMotion();
   const geometry = React.useMemo(() => getFingerprint(), []);
-
-  // MotionValues only emit on change, so seed from get() or a constant value
-  // would never be read. The mobile composition passes constants on purpose.
-  const [sweep, setSweep] = React.useState(() =>
-    reduce ? 100 : Math.round(sweepProgress.get() * 100),
-  );
-  const [constellation, setConstellation] = React.useState(() =>
-    reduce ? 1 : constellationProgress.get(),
-  );
-  const [seal, setSeal] = React.useState(() => (reduce ? 1 : sealProgress.get()));
+  const buckets = React.useMemo(() => ridgeBuckets(geometry), [geometry]);
+  const rootRef = React.useRef<SVGSVGElement>(null);
   const [hot, setHot] = React.useState<number | null>(null);
 
   React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const write = (name: string, value: number) => {
+      root.style.setProperty(name, value.toFixed(4));
+    };
+
     if (reduce) {
-      setSweep(100);
-      setConstellation(1);
-      setSeal(1);
+      write("--sweep", 1);
+      write("--constellation", 1);
+      write("--seal", 1);
       return;
     }
-    setSweep(Math.round(sweepProgress.get() * 100));
-    setConstellation(constellationProgress.get());
-    setSeal(sealProgress.get());
-    const unsubscribeSweep = sweepProgress.on("change", (value) => setSweep(value * 100));
-    const unsubscribeConstellation = constellationProgress.on("change", setConstellation);
-    const unsubscribeSeal = sealProgress.on("change", setSeal);
+
+    write("--sweep", sweepProgress.get());
+    write("--constellation", constellationProgress.get());
+    write("--seal", sealProgress.get());
+
+    const stopSweep = sweepProgress.on("change", (value) => write("--sweep", value));
+    const stopConstellation = constellationProgress.on("change", (value) =>
+      write("--constellation", value),
+    );
+    const stopSeal = sealProgress.on("change", (value) => write("--seal", value));
+
     return () => {
-      unsubscribeSweep();
-      unsubscribeConstellation();
-      unsubscribeSeal();
+      stopSweep();
+      stopConstellation();
+      stopSeal();
     };
   }, [reduce, sweepProgress, constellationProgress, sealProgress]);
 
-  const maskStyle = { "--sweep": `${Math.min(100, Math.max(0, sweep))}%` } as React.CSSProperties;
-
-  const ridgeBase = 0.24 + (sweep / 100) * 0.34;
-
-  // Three visors can mount at once (desktop hero, mobile hero, section). Scoping
-  // the paint ids keeps a later instance from inheriting the first one's clip
-  // and gradients, which silently broke the sweep mask on mobile.
-  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
-  const scanId = `visor-scan-${uid}`;
-  const sealId = `visor-seal-${uid}`;
-  const tipId = `visor-tip-${uid}`;
-  const glowId = `visor-glow-${uid}`;
-
-
-  // Hovering a minutia lights its own ridge plus the two it sits between: a
-  // ridge ending only means something next to the furrow it terminates against.
-  // It is a memo because the minutiae and ridge arrays are stable, so hovering
-  // re-renders the print but never rebuilds the set.
+  // Hovering a minutia lights its own ridge plus the two it sits between: a ridge
+  // ending only means something next to the furrow it terminates against.
   const litRidges = React.useMemo(() => {
     if (hot === null) return null;
     const point = geometry.minutiae[hot];
@@ -112,16 +106,22 @@ export function FingerprintVisor({
     }
     return lit;
   }, [hot, geometry.minutiae, geometry.ridges]);
-  const ridgeEnhanced = Math.min(1, sweep / 55);
-  const showEnhanced = sweep > 4;
+
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const scanId = `visor-scan-${uid}`;
+  const sealId = `visor-seal-${uid}`;
+  const clipId = `visor-clip-${uid}`;
+  const glowId = `visor-glow-${uid}`;
 
   return (
     <div className={cn("fingerprint-visor relative select-none", className)}>
       <svg
+        ref={rootRef}
         viewBox={`-70 -46 ${PRINT_WIDTH + 140} ${PRINT_HEIGHT + 92}`}
         className="h-full w-full overflow-visible"
         role="img"
         aria-label="Procedural fingerprint ridge map of a loop pattern with four labelled minutiae, shown inside an optical capture frame"
+        style={{ "--sweep": 0, "--constellation": 0, "--seal": 0 } as React.CSSProperties}
       >
         <defs>
           <linearGradient id={scanId} x1="0" y1="0" x2="0" y2="1">
@@ -133,7 +133,7 @@ export function FingerprintVisor({
             <stop offset="60%" stopColor="var(--scan)" stopOpacity="0" />
             <stop offset="100%" stopColor="var(--scan)" stopOpacity="0.16" />
           </radialGradient>
-          <clipPath id={tipId}>
+          <clipPath id={clipId}>
             <path d={geometry.outline} />
           </clipPath>
           <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
@@ -146,12 +146,7 @@ export function FingerprintVisor({
         </defs>
 
         {/* Precision optical viewfinder */}
-        <g
-          className="opacity-70"
-          stroke="var(--line-strong)"
-          strokeWidth="1"
-          fill="none"
-        >
+        <g className="opacity-70" stroke="var(--line-strong)" strokeWidth="1" fill="none">
           <path d="M-42 34 L-42 -14 L10 -14" />
           <path d={`M${PRINT_WIDTH - 10} -14 L${PRINT_WIDTH + 42} -14 L${PRINT_WIDTH + 42} 34`} />
           <path d={`M-42 ${PRINT_HEIGHT - 34} L-42 ${PRINT_HEIGHT + 16} L10 ${PRINT_HEIGHT + 16}`} />
@@ -175,15 +170,16 @@ export function FingerprintVisor({
           opacity={0.45}
         />
 
-        <g clipPath={`url(#${tipId})`}>
-          {/* Worn base layer */}
+        <g clipPath={`url(#${clipId})`}>
+          {/* Worn base layer. Individual paths, because hovering a minutia lifts
+              exactly three of them. */}
           <g
             className={cn("ridge-hover", litRidges && "has-focus")}
             fill="none"
             stroke="var(--ink-muted)"
             strokeWidth={compact ? 1.1 : 1.25}
-            strokeOpacity={ridgeBase}
             strokeLinecap="round"
+            style={{ strokeOpacity: "calc(0.16 + var(--sweep) * 0.34)" }}
           >
             {geometry.ridges.map((ridge, index) => (
               <path
@@ -194,66 +190,55 @@ export function FingerprintVisor({
             ))}
           </g>
 
-          {/* Enhanced layer, revealed behind the sweep beam */}
-          {showEnhanced ? (
-            <g
-              className={reduce ? undefined : "transition-opacity duration-500"}
-              style={{ opacity: ridgeEnhanced }}
-            >
-              <g
-                fill="none"
-                stroke="var(--scan)"
-                strokeWidth={compact ? 1.2 : 1.45}
-                strokeLinecap="round"
-                className="mask-sweep"
-                style={maskStyle}
-              >
-                {geometry.ridges.map((ridge, index) =>
-                  ridge.ink > 0.34 ? (
-                    <path
-                      key={`enh-${index}`}
-                      d={ridge.d}
-                      strokeOpacity={0.2 + ridge.ink * 0.72}
-                    />
-                  ) : null,
-                )}
-              </g>
-            </g>
-          ) : null}
+          {/* Enhanced layer. Three merged paths instead of fifty six, revealed
+              behind the sweep beam by a mask that reads the same variable. */}
+          <g
+            fill="none"
+            stroke="var(--scan)"
+            strokeWidth={compact ? 1.2 : 1.45}
+            strokeLinecap="round"
+            className="mask-sweep"
+            style={{ opacity: "calc(var(--sweep) * 1.5)" }}
+          >
+            {buckets.paths.map((bucket, index) => (
+              <path key={`enh-${index}`} d={bucket.d} strokeOpacity={0.24 + bucket.ink * 0.7} />
+            ))}
+          </g>
         </g>
 
-        {/* Optical sweep beam */}
-        {!reduce ? (
-          <g
-            className="pointer-events-none"
-            style={{ transform: `translateY(${(sweep / 100) * PRINT_HEIGHT}px)` }}
-            opacity={sweep > 1 && sweep < 99 ? 1 : 0}
-          >
-            <rect
-              x={-52}
-              y={-16}
-              width={PRINT_WIDTH + 104}
-              height={26}
-              fill={`url(#${scanId})`}
-              opacity={0.24}
-            />
-            <rect x={-52} y={-1} width={PRINT_WIDTH + 104} height={1.2} fill="var(--scan)" />
-            <circle cx={-52} cy={0} r={2} fill="var(--scan)" />
-            <circle cx={PRINT_WIDTH + 52} cy={0} r={2} fill="var(--scan)" />
-          </g>
-        ) : null}
+        {/* Optical sweep beam. Position and presence both come from --sweep. */}
+        <g
+          className="sweep-beam pointer-events-none"
+          style={{
+            transform: `translateY(calc(var(--sweep) * ${PRINT_HEIGHT}px))`,
+            opacity: "calc(var(--sweep) * 4)",
+          }}
+        >
+          <rect x={-52} y={-16} width={PRINT_WIDTH + 104} height={26} fill={`url(#${scanId})`} opacity={0.24} />
+          <rect x={-52} y={-1} width={PRINT_WIDTH + 104} height={1.2} fill="var(--scan)" />
+          <circle cx={-52} cy={0} r={2} fill="var(--scan)" />
+          <circle cx={PRINT_WIDTH + 52} cy={0} r={2} fill="var(--scan)" />
+        </g>
 
-        {/* Minutiae constellation */}
-        <g opacity={constellation} filter={seal > 0.1 ? `url(#${glowId})` : undefined}>
+        {/* Minutiae constellation. Each node carries its own delay, so the
+            stagger is a per-node CSS variable rather than a React render. */}
+        <g
+          className="constellation"
+          style={{ opacity: "var(--constellation)", filter: `url(#${glowId})` }}
+        >
           {geometry.minutiae.map((minutia, index) => {
             const delay = index * 0.08;
-            const local = Math.min(1, Math.max(0, (constellation - delay) / 0.4));
             return (
               <g
                 key={`minutia-${index}`}
                 className="minutia-node cursor-pointer"
                 data-hot={hot === index ? "true" : "false"}
-                style={{ pointerEvents: "auto" }}
+                style={
+                  {
+                    pointerEvents: "auto",
+                    "--local": `min(1, max(0, (var(--constellation) - ${delay}) / 0.4))`,
+                  } as React.CSSProperties
+                }
                 aria-hidden="true"
                 onMouseEnter={() => setHot(index)}
                 onMouseLeave={() => setHot(null)}
@@ -272,20 +257,20 @@ export function FingerprintVisor({
                   />
                 ) : null}
                 <circle
+                  className="minutia-ring"
                   cx={minutia.x}
                   cy={minutia.y}
-                  r={5 + (1 - local) * 8}
+                  r="5"
                   fill="none"
                   stroke="var(--scan)"
                   strokeWidth="0.9"
-                  opacity={local * 0.8}
                 />
                 <circle
+                  className="minutia-core"
                   cx={minutia.x}
                   cy={minutia.y}
-                  r={1.9}
+                  r="1.9"
                   fill={minutia.kind === "bifurcation" ? "var(--scan)" : "var(--seal)"}
-                  opacity={local}
                 />
                 {hot === index ? (
                   <g pointerEvents="none">
@@ -320,51 +305,42 @@ export function FingerprintVisor({
                     </text>
                   </g>
                 ) : null}
-                {showCallouts && CALLOUTS[index] ? (
-                  (() => {
-                    const config = CALLOUTS[index];
-                    const callout = calloutPath(minutia, config.side);
-                    return (
-                      <g opacity={local * 0.9}>
-                        <path
-                          d={callout.d}
-                          fill="none"
-                          stroke={minutia.kind === "bifurcation" ? "var(--scan)" : "var(--seal)"}
-                          strokeWidth="0.8"
-                          strokeDasharray="42"
-                          strokeDashoffset={local < 1 ? 42 * (1 - local) : 0}
-                          opacity={0.75}
-                        />
-                        <text
-                          x={callout.labelX}
-                          y={callout.labelY}
-                          fill="var(--ink-faint)"
-                          fontSize="9.5"
-                          fontFamily="var(--font-mono)"
-                          letterSpacing="0.08em"
-                          textAnchor={config.side === "left" ? "start" : "end"}
-                          opacity={local}
-                        >
-                          {config.label}
-                        </text>
-                      </g>
-                    );
-                  })()
-                ) : null}
+                {showCallouts && CALLOUTS[index]
+                  ? (() => {
+                      const config = CALLOUTS[index];
+                      const callout = calloutPath(minutia, config.side);
+                      return (
+                        <g className="minutia-callout">
+                          <path
+                            d={callout.d}
+                            fill="none"
+                            stroke={minutia.kind === "bifurcation" ? "var(--scan)" : "var(--seal)"}
+                            strokeWidth="0.8"
+                            opacity={0.75}
+                          />
+                          <text
+                            x={callout.labelX}
+                            y={callout.labelY}
+                            fill="var(--ink-faint)"
+                            fontSize="9.5"
+                            fontFamily="var(--font-mono)"
+                            letterSpacing="0.08em"
+                            textAnchor={config.side === "left" ? "start" : "end"}
+                          >
+                            {config.label}
+                          </text>
+                        </g>
+                      );
+                    })()
+                  : null}
               </g>
             );
           })}
         </g>
 
         {/* Verified seal */}
-        <g opacity={seal}>
-          <circle
-            cx={PRINT_WIDTH / 2}
-            cy={PRINT_HEIGHT / 2}
-            r={244}
-            fill={`url(#${sealId})`}
-            opacity={0.5}
-          />
+        <g className="seal-group" style={{ opacity: "var(--seal)" }}>
+          <circle cx={PRINT_WIDTH / 2} cy={PRINT_HEIGHT / 2} r={244} fill={`url(#${sealId})`} opacity={0.5} />
           <circle
             cx={PRINT_WIDTH / 2}
             cy={PRINT_HEIGHT / 2}
@@ -378,24 +354,35 @@ export function FingerprintVisor({
         </g>
       </svg>
 
-      {/* Live telemetry chips anchored to the art */}
+      {/* Live telemetry chips anchored to the art. They read the same variables,
+          so they stay in step without a single React render. */}
       <div className="pointer-events-none absolute -left-2 top-6 hidden flex-col gap-1.5 sm:flex">
-        <TelemetryChip label="MobileNetV2" value="9.33 MB" note="~8.1 ms" active={sweep > 20} />
-        <TelemetryChip label="ResNet50" value="23.94 MB" note="~34.2 ms" active={sweep > 55} />
+        <TelemetryChip
+          label="MobileNetV2"
+          value="9.33 MB"
+          note="~8.1 ms"
+          active="calc((var(--sweep) - 0.2) * 8)"
+        />
+        <TelemetryChip
+          label="ResNet50"
+          value="23.94 MB"
+          note="~34.2 ms"
+          active="calc((var(--sweep) - 0.55) * 8)"
+        />
       </div>
       <div className="pointer-events-none absolute -right-2 bottom-8 hidden flex-col items-end gap-1.5 sm:flex">
         <TelemetryChip
           label="CLAHE"
-          value={sweep > 10 ? "8 x 8 tiles" : "idle"}
+          value="8 x 8 tiles"
           note="clip 2.0"
-          active={sweep > 10}
+          active="calc((var(--sweep) - 0.1) * 8)"
           align="right"
         />
         <TelemetryChip
           label="Minutiae"
           value={`${geometry.minutiae.length} locks`}
           note="ridge map"
-          active={constellation > 0.5}
+          active="calc((var(--constellation) - 0.5) * 8)"
           align="right"
         />
       </div>
@@ -403,6 +390,10 @@ export function FingerprintVisor({
   );
 }
 
+/**
+ * A chip whose on state is driven by a computed 0..1 alpha. `active` is a CSS
+ * expression rather than a boolean so the parent never has to re-render.
+ */
 function TelemetryChip({
   label,
   value,
@@ -413,18 +404,16 @@ function TelemetryChip({
   label: string;
   value: string;
   note: string;
-  active: boolean;
+  active: string;
   align?: "left" | "right";
 }) {
   return (
     <div
       className={cn(
-        "rounded-md border px-2 py-1 backdrop-blur-sm transition-all duration-500",
-        active
-          ? "border-scan/40 bg-surface/80 text-ink"
-          : "border-line/60 bg-surface/40 text-ink-faint",
+        "telemetry-chip rounded-md border px-2 py-1",
         align === "right" && "text-right",
       )}
+      style={{ "--on": active } as React.CSSProperties}
     >
       <p className="font-mono text-[9px] uppercase tracking-[0.14em] opacity-70">{label}</p>
       <p className="font-mono text-[11px] tabular leading-tight">{value}</p>

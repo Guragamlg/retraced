@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BookOpen, Fingerprint, ShieldCheck } from "lucide-react";
 import { useScanner } from "@/hooks/use-scanner";
 import { CapturePanel } from "@/components/studio/capture-panel";
 import { EnginePanel, ControlPanel } from "@/components/studio/engine-panel";
 import { ResultsPanel, ConsensusCompare } from "@/components/studio/results-panel";
 import { ClaheCompare } from "@/components/studio/clahe-slider";
 import { VerificationReceipt } from "@/components/studio/verification-receipt";
-import { InclusionPanel } from "@/components/studio/inclusion-panel";
+import { HandReveal } from "@/components/studio/hand-reveal";
 import { Badge, Meter } from "@/components/ui/misc";
 import { PlainGuide } from "@/components/plain-guide";
 import { useCopy } from "@/components/theme/language-provider";
@@ -17,7 +17,20 @@ import { PLAIN } from "@/lib/copy";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/components/ui/toast";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { cn, formatBytes } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+/**
+ * The workbench, in three stages rather than three columns.
+ *
+ * A first-time operator only has to answer one question at a time: what am I
+ * scanning, how clean is the print, who does it match. Advanced panels sit
+ * behind a disclosure so the default screen stays calm.
+ */
+const STAGES = [
+  { id: "capture", label: "Scan", hint: "reader or file" },
+  { id: "prepare", label: "Reveal", hint: "watch the print land" },
+  { id: "verify", label: "Verify", hint: "engine and verdict" },
+] as const;
 
 export function StudioWorkspace() {
   const scanner = useScanner();
@@ -27,6 +40,7 @@ export function StudioWorkspace() {
   const [saving, setSaving] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
   const [latencyHistory, setLatencyHistory] = React.useState<number[]>([]);
+  const [showAdvanced, setShowAdvanced] = React.useState(false);
 
   React.useEffect(() => {
     if (scanner.record) {
@@ -35,8 +49,12 @@ export function StudioWorkspace() {
     }
   }, [scanner.record]);
 
+  const stage = !scanner.source ? 0 : scanner.record ? 2 : 1;
+
   async function handleRun() {
-    const record = await scanner.run();
+    const pending = scanner.requestRun();
+    if (!pending) return;
+    const record = await pending;
     if (record) {
       toast({
         title: record.status === "verified" ? "Verification complete" : "Below threshold",
@@ -93,7 +111,7 @@ export function StudioWorkspace() {
   }
 
   return (
-    <div className="mx-auto max-w-[1500px] px-4 pb-16 pt-6 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link
@@ -103,224 +121,274 @@ export function StudioWorkspace() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Overview
           </Link>
-          <h1 className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold text-ink">
+          <h1 className="mt-2 font-display text-[clamp(1.5rem,2.4vw,1.95rem)] font-semibold text-ink">
             {simple ? (
               <>
                 Check a fingerprint,{" "}
-                <span className="calligraphy text-[1.08em] leading-[0.9]">step by step</span>
+                <span className="calligraphy text-[1.08em] leading-[0.9]">one at a time</span>
               </>
             ) : (
-              "Biometric workbench"
+              "Scan one finger"
             )}
           </h1>
-          <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-ink-muted">
+          <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-ink-muted">
             {simple
-              ? "Pick a print, clean up the faded lines, then see who it matches. Nothing you pick is uploaded."
-              : "Two quantized networks, CLAHE preprocessing and a printable dossier. Every byte of pixel data is processed in this tab."}
+              ? "Put a finger on the reader. The print appears on the hand, then the page says who it matches."
+              : "The reader streams one frame per press. The print draws itself onto the hand, then both models answer on this device."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="scan">
             <ShieldCheck className="h-3 w-3" />
-            0 bytes uploaded
-          </Badge>
-          <Badge tone={scanner.assets?.models.mobilenet_v2.available ? "good" : "warn"}>
-            {scanner.assets?.models.mobilenet_v2.available ? "weights live" : "awaiting weights"}
+            nothing uploaded
           </Badge>
           <Link
             href="/#benchmarks"
             className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted transition-colors hover:text-ink"
           >
             <BookOpen className="h-3 w-3" />
-            benchmarks
+            numbers
           </Link>
         </div>
       </div>
 
-      <PlainGuide
-        className="mt-5"
-        eyebrow={PLAIN.studio.eyebrow}
-        lead={PLAIN.studio.lead}
-        steps={PLAIN.studio.steps}
-      />
-
-      <div className={cn("grid gap-4 xl:grid-cols-12", simple ? "mt-4" : "mt-6")}>
-        {/* Left column, capture */}
-        <div className="space-y-4 xl:col-span-3">
-          <section className="card-surface top-light p-3.5">
-            <p className="mono-label mb-2.5">
-              {simple ? "Step 1, the picture" : "capture source"}
-            </p>
-            <CapturePanel scanner={scanner} />
-          </section>
-
-          <section className="card-surface top-light p-3.5">
-            <EnginePanel scanner={scanner} />
-            {simple ? (
-              <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-muted">
-                {PLAIN.studio.guideLabels.modeHint}
-              </p>
-            ) : null}
-          </section>
-        </div>
-
-        {/* Centre, preview and controls */}
-        <div className="space-y-4 xl:col-span-5">
-          <section className="card-surface top-light p-3.5">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="mono-label">
-                {simple ? "Step 2, clean up the lines" : "preprocessing preview"}
-              </p>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-faint">
-                  clahe
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={scanner.claheEnabled}
-                  onClick={() => scanner.setClaheEnabled(!scanner.claheEnabled)}
+      {/* Stage rail: the whole page in three words. */}
+      <ol className="mt-5 flex items-center gap-1.5">
+        {STAGES.map((item, index) => {
+          const active = index === stage;
+          const done = index < stage;
+          return (
+            <li key={item.id} className="flex flex-1 items-center gap-1.5">
+              <div
+                className={cn(
+                  "flex flex-1 items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors",
+                  active
+                    ? "border-scan/50 bg-scan/[0.07]"
+                    : done
+                      ? "border-line bg-surface/40"
+                      : "border-line/60 bg-transparent",
+                )}
+              >
+                <span
                   className={cn(
-                    "sweep relative h-5 w-9 rounded-full border transition-colors",
-                    scanner.claheEnabled
-                      ? "border-scan/60 bg-scan/30"
-                      : "border-line bg-surface-hover",
+                    "grid h-5 w-5 shrink-0 place-items-center rounded-full border font-mono text-[10px] tabular",
+                    active
+                      ? "border-scan/60 bg-scan/15 text-scan"
+                      : done
+                        ? "border-good/40 bg-good/10 text-good"
+                        : "border-line text-ink-faint",
                   )}
+                  aria-hidden="true"
                 >
+                  {index + 1}
+                </span>
+                <span className="min-w-0">
                   <span
                     className={cn(
-                      "absolute top-0.5 h-3.5 w-3.5 rounded-full transition-transform",
-                      scanner.claheEnabled
-                        ? "translate-x-[1.1rem] bg-scan"
-                        : "translate-x-0.5 bg-ink-faint",
+                      "block truncate text-[12px]",
+                      active ? "text-ink" : "text-ink-muted",
                     )}
-                  />
-                </button>
+                  >
+                    {item.label}
+                  </span>
+                  <span className="hidden truncate font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint sm:block">
+                    {item.hint}
+                  </span>
+                </span>
               </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {simple ? (
+        <PlainGuide
+          className="mt-4"
+          eyebrow={PLAIN.studio.eyebrow}
+          lead={PLAIN.studio.lead}
+          steps={PLAIN.studio.steps}
+          defaultOpen={false}
+        />
+      ) : null}
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-12">
+        {/* Stage one: the reader, and the hand it fills. */}
+        <section className="card-surface top-light p-3.5 lg:col-span-4">
+          <p className="mono-label mb-2.5">source</p>
+          <CapturePanel scanner={scanner} />
+        </section>
+
+        <section className="card-surface top-light flex flex-col p-3.5 lg:col-span-4">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="mono-label">the hand</p>
+            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
+              {scanner.origin === "reader" ? "live reader" : scanner.source ? "file" : "waiting"}
+            </span>
+          </div>
+          <div className="mx-auto w-full max-w-[248px] flex-1">
+            <HandReveal
+              gray={scanner.cropped}
+              phase={scanner.reveal}
+              onSettled={scanner.settle}
+              label={
+                scanner.reveal === "empty"
+                  ? "waiting for a print"
+                  : scanner.reveal === "scanning"
+                    ? "reading ridges"
+                    : `${scanner.cropped?.width ?? 0} px square`
+              }
+            />
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            <MiniStat label="mean" value={scanner.stats ? scanner.stats.raw.mean.toFixed(0) : "n/a"} />
+            <MiniStat
+              label="clahe"
+              value={scanner.stats?.enhanced ? scanner.stats.enhanced.mean.toFixed(0) : "n/a"}
+            />
+            <MiniStat
+              label="ridges"
+              value={scanner.stats?.enhanced ? scanner.stats.enhanced.stdDev.toFixed(0) : "n/a"}
+            />
+          </div>
+        </section>
+
+        {/* Stage two: the verdict. */}
+        <section className="card-surface top-light p-3.5 lg:col-span-4">
+          <div className="mb-2.5 flex items-center justify-between">
+            <p className="mono-label">verdict</p>
+            {scanner.record ? (
+              <Badge tone={scanner.record.status === "verified" ? "good" : "warn"}>
+                {scanner.record.status === "verified" ? "verified" : "below threshold"}
+              </Badge>
+            ) : (
+              <Badge>idle</Badge>
+            )}
+          </div>
+          <ResultsPanel
+            record={scanner.record}
+            busy={scanner.busy}
+            elapsed={scanner.elapsed}
+            threshold={scanner.threshold}
+            latencyHistory={latencyHistory}
+          />
+          {scanner.record ? (
+            <div className="mt-3">
+              <ConsensusCompare record={scanner.record} />
+            </div>
+          ) : null}
+        </section>
+      </div>
+
+      {/* The action bar. Two controls, always in the same place. */}
+      <div className="mt-4 flex flex-col gap-2 rounded-xl border border-line bg-surface/40 p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-1 items-center gap-2">
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-scan/30 bg-scan/10 text-scan">
+            <Fingerprint className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[12.5px] text-ink">
+              {scanner.record
+                ? `${scanner.record.predictedSubject} at ${(scanner.record.confidence * 100).toFixed(1)}%`
+                : scanner.source
+                  ? "Capture ready. Run the engines when you are."
+                  : "No capture yet."}
+            </p>
+            <p className="font-mono text-[9.5px] text-ink-faint">
+              {scanner.record
+                ? `${scanner.record.mode.replace("_", ".")} · ${scanner.record.inferenceMs.toFixed(1)} ms · threshold ${(scanner.threshold * 100).toFixed(0)}%`
+                : "guests scan freely. saving a row needs an account."}
+            </p>
+          </div>
+        </div>
+        <ControlPanel
+          scanner={scanner}
+          onRun={handleRun}
+          onSave={handleSave}
+          saving={saving}
+          canSave={Boolean(scanner.record)}
+          signedIn={Boolean(user)}
+          compact
+        />
+      </div>
+
+      {scanner.error ? (
+        <p className="mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2.5 font-mono text-[10.5px] leading-relaxed text-warn">
+          {scanner.error}
+        </p>
+      ) : null}
+      {saved ? (
+        <p className="mt-3 rounded-lg border border-good/40 bg-good/10 p-2.5 font-mono text-[10.5px] leading-relaxed text-good">
+          Row written to scan_logs.{" "}
+          <Link href="/dashboard" className="underline underline-offset-2">
+            Open the ledger
+          </Link>
+        </p>
+      ) : null}
+
+      {scanner.record ? (
+        <div className="mt-4 no-print">
+          <VerificationReceipt record={scanner.record} />
+        </div>
+      ) : null}
+
+      {/* Everything an operator needs only once lives here. */}
+      <details
+        open={showAdvanced}
+        onToggle={(event) => setShowAdvanced(event.currentTarget.open)}
+        className="mt-4 rounded-xl border border-line bg-surface/30"
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-[12.5px] text-ink-muted transition-colors hover:text-ink">
+          <span>Preprocessing detail, engines and the tensor contract</span>
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-ink-faint">
+            {showAdvanced ? "hide" : "show"}
+          </span>
+        </summary>
+        <div className="grid gap-3 border-t border-line p-3.5 lg:grid-cols-2">
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <p className="mono-label">raw against clahe</p>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={scanner.claheEnabled}
+                onClick={() => scanner.setClaheEnabled(!scanner.claheEnabled)}
+                className={cn(
+                  "relative h-5 w-9 rounded-full border transition-colors",
+                  scanner.claheEnabled ? "border-scan/60 bg-scan/30" : "border-line bg-surface-hover",
+                )}
+              >
+                <span
+                  className={cn(
+                    "absolute top-0.5 h-3.5 w-3.5 rounded-full transition-transform",
+                    scanner.claheEnabled ? "translate-x-[1.1rem] bg-scan" : "translate-x-0.5 bg-ink-faint",
+                  )}
+                />
+              </button>
             </div>
             <ClaheCompare
               raw={scanner.cropped}
               enhanced={scanner.enhanced}
               enabled={scanner.claheEnabled}
             />
-
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <MiniStat
-                label="source"
-                value={scanner.cropped ? `${scanner.cropped.width}px` : "n/a"}
-              />
-              <MiniStat
-                label="mean raw"
-                value={scanner.stats ? scanner.stats.raw.mean.toFixed(1) : "n/a"}
-              />
-              <MiniStat
-                label="mean clahe"
-                value={scanner.stats?.enhanced ? scanner.stats.enhanced.mean.toFixed(1) : "n/a"}
-              />
-              <MiniStat
-                label="std dev"
-                value={
-                  scanner.stats?.enhanced ? scanner.stats.enhanced.stdDev.toFixed(1) : "n/a"
-                }
-              />
-            </div>
-
-            <div className="mt-3 rounded-lg border border-line bg-canvas-deep/40 p-2.5">
+          </div>
+          <div className="space-y-3">
+            <EnginePanel scanner={scanner} />
+            <div className="rounded-lg border border-line bg-canvas-deep/40 p-2.5">
               <p className="mono-label">tensor contract</p>
-              <p className="mt-1 font-mono text-[11px] leading-relaxed text-ink">
-                shape [1, H, W, 3] float32 · grayscale replicated · divide 255
+              <p className="mt-1 font-mono text-[10.5px] leading-relaxed text-ink">
+                [1, H, W, 3] float32 · grey replicated · divide 255
               </p>
-              <p className="mt-1 font-mono text-[9.5px] leading-relaxed text-ink-faint">
-                ImageNet mean and standard deviation plus softmax are baked into the ONNX graph,
-                so nothing is re-applied here. Output tensor is read from{" "}
-                <span className="text-ink-muted">probabilities</span>, falling back to a local
-                softmax over{" "}
-                <span className="text-ink-muted">logits</span>.
+              <p className="mt-1 font-mono text-[9px] leading-relaxed text-ink-faint">
+                Normalisation and softmax are baked into the graph, so nothing is reapplied here.
               </p>
             </div>
-          </section>
-
-          <section className="card-surface top-light p-3.5">
-            <ControlPanel
-              scanner={scanner}
-              onRun={handleRun}
-              onSave={handleSave}
-              saving={saving}
-              canSave={Boolean(scanner.record)}
-              signedIn={Boolean(user)}
-            />
-            {scanner.error ? (
-              <p className="mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2.5 font-mono text-[10.5px] leading-relaxed text-warn">
-                {scanner.error}
-              </p>
-            ) : null}
-            {saved ? (
-              <p className="mt-3 rounded-lg border border-good/40 bg-good/10 p-2.5 font-mono text-[10.5px] leading-relaxed text-good">
-                Row written to scan_logs.{" "}
-                <Link href="/dashboard" className="underline underline-offset-2">
-                  Open the ledger
-                </Link>
-              </p>
-            ) : null}
-          </section>
-
-          <InclusionPanel scanner={scanner} />
+            <div className="grid grid-cols-2 gap-1.5">
+              <Meter value={scanner.assets?.models.mobilenet_v2.available ? 100 : 0} tone="scan" />
+              <Meter value={scanner.assets?.models.resnet50.available ? 100 : 0} tone="seal" />
+            </div>
+          </div>
         </div>
-
-        {/* Right column, results */}
-        <div className="space-y-4 xl:col-span-4">
-          <section className="card-surface top-light p-3.5">
-            <p className="mono-label mb-2.5">
-              {simple ? "Step 3, who it matches" : "live results"}
-            </p>
-            <ResultsPanel
-              record={scanner.record}
-              busy={scanner.busy}
-              elapsed={scanner.elapsed}
-              threshold={scanner.threshold}
-              latencyHistory={latencyHistory}
-            />
-            {scanner.record ? (
-              <div className="mt-3">
-                <ConsensusCompare record={scanner.record} />
-              </div>
-            ) : null}
-          </section>
-
-          {scanner.record ? (
-            <section className="no-print">
-              <VerificationReceipt record={scanner.record} />
-            </section>
-          ) : null}
-        </div>
-      </div>
-
-      {scanner.assets && !scanner.assets.models.resnet50.available ? (
-        <div className="mt-5 rounded-xl border border-line bg-surface/40 p-4">
-          <p className="text-[13px] text-ink">
-            The bucket is still empty. Upload these four files to{" "}
-            <span className="font-mono text-[12px] text-scan">
-              {scanner.assets.bucket}
-            </span>{" "}
-            in Supabase Storage and the engines start automatically:
-          </p>
-          {simple ? (
-            <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
-              {PLAIN.studio.awaiting.body}
-            </p>
-          ) : (
-            <ul className="mt-2 grid gap-1 font-mono text-[11px] text-ink-muted sm:grid-cols-2">
-              <li>light_model_q.onnx · 9.33 MB</li>
-              <li>heavy_model_q.onnx · 23.94 MB</li>
-              <li>label_map.json · index to subject</li>
-              <li>ppt_metrics_report.json · optional</li>
-            </ul>
-          )}
-          <p className="mt-2 font-mono text-[10px] text-ink-faint">
-            Bucket size limit {formatBytes(104857600, 0)}, public read, authenticated write.
-          </p>
-        </div>
-      ) : null}
+      </details>
     </div>
   );
 }

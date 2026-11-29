@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { StudioWorkspace } from "@/components/studio/studio-workspace";
 
 export const metadata: Metadata = {
-  title: "Live workbench",
+  title: "Scanner",
   description:
-    "Run on-device fingerprint verification with two quantized models, CLAHE preprocessing and a printable receipt.",
+    "Read one fingerprint from a plugged-in USB or optical reader, watch the print land on the hand, then verify on this device.",
 };
 
 export default function StudioPage() {

@@ -4,8 +4,7 @@ import * as React from "react";
 import { useReducedMotion } from "framer-motion";
 
 /**
- * Fixed ambient environment. Six layers, all of them CSS transforms on their
- * own compositor layer:
+ * Fixed ambient environment. Six layers, all of them CSS transforms:
  *
  * 1. radial mesh, slowly breathing
  * 2. calibration dot matrix, radially faded
@@ -14,13 +13,16 @@ import { useReducedMotion } from "framer-motion";
  * 5. a crosshair reticle that drifts with the instrument
  * 6. sparse biometric coordinate particles
  *
- * High contrast hides every layer except a faint grid, and reduced motion
- * stops all of it. Nothing here is reachable by pointer or by tab.
+ * The layers that animate are the ones that cost a phone frames, so they mount
+ * at reduced density below the small breakpoint and skip entirely when the
+ * device reports limited cores. The static grid and mesh always render, so the
+ * page never looks bare, only calmer. High contrast hides all of it, reduced
+ * motion stops all of it, and none of it is reachable by pointer or by tab.
  */
 
 // Deterministic so the server and the client agree on placement. Regenerating
 // these on every render would hydrate a different sky each reload.
-const PARTICLES = Array.from({ length: 14 }, (_, index) => {
+const PARTICLES = Array.from({ length: 10 }, (_, index) => {
   const seed = (index * 137.508) % 100;
   const drift = (index * 53.13) % 100;
   return {
@@ -32,11 +34,24 @@ const PARTICLES = Array.from({ length: 14 }, (_, index) => {
   };
 });
 
+function prefersAmbientMotion() {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  // Two cores is the floor we have measured a smooth 60 fps on; below that the
+  // rings and orbs are the first thing to go, and they were never the point.
+  const cores = navigator.hardwareConcurrency ?? 4;
+  return cores > 2;
+}
+
 export function AmbientField() {
   const reduce = useReducedMotion();
   const [mounted, setMounted] = React.useState(false);
+  const [animated, setAnimated] = React.useState(false);
 
-  React.useEffect(() => setMounted(true), []);
+  React.useEffect(() => {
+    setMounted(true);
+    setAnimated(prefersAmbientMotion());
+  }, []);
 
   return (
     <div className="ambient-field" aria-hidden="true">
@@ -44,7 +59,7 @@ export function AmbientField() {
       <div className="ambient-grid" />
       <div className="ambient-reticule" />
 
-      {mounted && !reduce ? (
+      {mounted && animated && !reduce ? (
         <>
           <div className="ambient-rings">
             <span className="ambient-ring" />

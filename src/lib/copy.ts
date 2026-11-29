@@ -26,8 +26,8 @@ export const PLAIN = {
     steps: [
       {
         title: "Pick a fingerprint",
-        body: "Choose one of the sample prints on this page, or use your own photo. You can also use your camera.",
-        jargon: { term: "capture", plain: "taking the picture" },
+        body: "Put a finger on the reader, or choose one of the sample prints on this page to try it without hardware.",
+        jargon: { term: "capture", plain: "the frame the reader sends" },
       },
       {
         title: "Clean up the faded lines",
@@ -48,21 +48,21 @@ export const PLAIN = {
 
   studio: {
     eyebrow: "Simple guide",
-    lead: "Follow these three steps from left to right.",
+    lead: "Three steps, left to right. The reader does the first one for you.",
     steps: [
       {
-        title: "Step 1: Pick or upload a fingerprint",
-        body: "Choose one of the sample prints, upload a photo, or use your camera. Anything you pick stays inside this browser tab.",
+        title: "Step 1: Scan a finger",
+        body: "Put a finger on the reader, or choose a file. The print draws itself onto the hand and stays inside this browser tab.",
         jargon: { term: "capture source", plain: "where the picture comes from" },
       },
       {
-        title: "Step 2: Clean up faded lines",
+        title: "Step 2: Watch the print land",
         body: "The switch labelled CLAHE brightens faint ridge lines. Leave it on for old or worn prints, and turn it off to compare against the original.",
         jargon: { term: "preprocessing", plain: "tidying the picture first" },
       },
       {
         title: "Step 3: Check who it matches",
-        body: "Press Run and the page lists the five most likely people with a confidence score for each. Nothing is saved unless you sign in and press save.",
+        body: "The page lists the five most likely people with a confidence score for each. A reader scan runs by itself. Nothing is saved unless you sign in and press save.",
         jargon: { term: "inference", plain: "the programs making their guess" },
       },
     ] satisfies GuideStep[],

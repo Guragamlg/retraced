@@ -12,14 +12,30 @@ import * as React from "react";
  * change.
  *
  * Attach the returned handlers to any element with `className="spotlight"`.
+ * Handlers are attached only for a fine pointer: a touch device has no cursor
+ * to track, and running the reads on every touch move is pure cost.
  */
 export function useCursorSpotlight() {
-  const onMouseMove = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
-    const target = event.currentTarget;
-    const box = target.getBoundingClientRect();
-    target.style.setProperty("--mouse-x", `${event.clientX - box.left}px`);
-    target.style.setProperty("--mouse-y", `${event.clientY - box.top}px`);
+  const [fine, setFine] = React.useState(false);
+
+  React.useEffect(() => {
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setFine(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, []);
+
+  const onMouseMove = React.useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      if (!fine) return;
+      const target = event.currentTarget;
+      const box = target.getBoundingClientRect();
+      target.style.setProperty("--mouse-x", `${event.clientX - box.left}px`);
+      target.style.setProperty("--mouse-y", `${event.clientY - box.top}px`);
+    },
+    [fine],
+  );
 
   const onMouseLeave = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
     event.currentTarget.style.removeProperty("--mouse-x");

@@ -14,18 +14,22 @@ import { cn } from "@/lib/utils";
  * The whole effect is disabled when the viewer prefers reduced motion: no
  * transform is applied and the element behaves like a normal button.
  */
-export function useReducedMotion() {
-  const [reduced, setReduced] = React.useState(false);
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = React.useState(false);
 
   React.useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
     update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
 
-  return reduced;
+  return matches;
+}
+
+export function useReducedMotion() {
+  return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
 
 export function Magnetic({
@@ -35,11 +39,13 @@ export function Magnetic({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & { strength?: number }) {
   const reduced = useReducedMotion();
+  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const active = !reduced && finePointer;
   const ref = React.useRef<HTMLSpanElement>(null);
 
   const onMouseMove = React.useCallback(
     (event: React.MouseEvent<HTMLSpanElement>) => {
-      if (reduced) return;
+      if (!active) return;
       const node = ref.current;
       if (!node) return;
       const box = node.getBoundingClientRect();
@@ -48,7 +54,7 @@ export function Magnetic({
       node.style.setProperty("--pull-x", `${(dx * strength).toFixed(2)}px`);
       node.style.setProperty("--pull-y", `${(dy * strength * 0.6).toFixed(2)}px`);
     },
-    [reduced, strength],
+    [active, strength],
   );
 
   const onMouseLeave = React.useCallback(() => {

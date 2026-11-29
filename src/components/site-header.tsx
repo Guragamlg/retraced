@@ -36,7 +36,7 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { href: "/", label: "Overview", route: "/" },
-  { href: "/studio", label: "Live workbench", route: "/studio" },
+  { href: "/studio", label: "Scanner", route: "/studio" },
   { href: "/#benchmarks", label: "Benchmarks", route: "/", anchor: "benchmarks" },
   { href: "/dashboard", label: "Dashboard", route: "/dashboard" },
 ];
@@ -138,8 +138,11 @@ export function SiteHeader() {
     <header
       className={cn(
         "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300",
+        // A backdrop blur on a bar that is pinned over moving content means the
+        // browser re-filters the whole strip on every scroll frame. A near opaque
+        // tint reads the same and costs nothing.
         scrolled
-          ? "border-b border-line/80 bg-canvas/80 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/65"
+          ? "border-b border-line/80 bg-canvas/95 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.9)]"
           : "border-b border-transparent bg-transparent",
       )}
     >
@@ -309,7 +312,7 @@ export function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-line bg-canvas/95 backdrop-blur-xl lg:hidden"
+            className="overflow-hidden border-t border-line bg-canvas lg:hidden"
             aria-label="Mobile"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3">

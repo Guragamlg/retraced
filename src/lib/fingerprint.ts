@@ -465,6 +465,43 @@ export function buildFingerprint(options: PrintOptions = {}): FingerprintGeometr
   };
 }
 
+/**
+ * Ridge geometry merged into a few stroke-opacity buckets.
+ *
+ * The hero print is masked and repainted on every frame of the scroll story.
+ * Fifty six individual paths make that repaint expensive on a phone, while
+ * three merged paths covering the same ink paint in a fraction of the time.
+ * Individual paths are still available for anything that needs per-ridge
+ * highlighting, which is why the worn base layer keeps them.
+ */
+export type RidgeBuckets = {
+  /** Merged path data, faintest ink first. */
+  paths: Array<{ d: string; ink: number }>;
+  /** How many ridges each bucket contains, for the low detail fallback. */
+  counts: number[];
+};
+
+export function ridgeBuckets(geometry: FingerprintGeometry, bucketCount = 3): RidgeBuckets {
+  const buckets: Array<{ d: string[]; ink: number[] }> = Array.from(
+    { length: bucketCount },
+    () => ({ d: [], ink: [] }),
+  );
+  for (const ridge of geometry.ridges) {
+    const index = Math.min(bucketCount - 1, Math.floor(ridge.ink * bucketCount));
+    buckets[index].d.push(ridge.d);
+    buckets[index].ink.push(ridge.ink);
+  }
+  return {
+    paths: buckets.map((bucket) => ({
+      d: bucket.d.join(" "),
+      ink: bucket.ink.length
+        ? bucket.ink.reduce((total, value) => total + value, 0) / bucket.ink.length
+        : 0.5,
+    })),
+    counts: buckets.map((bucket) => bucket.d.length),
+  };
+}
+
 let cached: FingerprintGeometry | null = null;
 
 /** Memoised default print so the hero and previews share one geometry. */

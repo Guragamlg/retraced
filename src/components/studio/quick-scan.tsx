@@ -4,15 +4,16 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowUpRight, ImagePlus, ScanLine } from "lucide-react";
 import { useScanner } from "@/hooks/use-scanner";
-import { ClaheCompare } from "@/components/studio/clahe-slider";
+import { HandReveal } from "@/components/studio/hand-reveal";
 import { Button } from "@/components/ui/button";
 import { Badge, Meter, Spinner } from "@/components/ui/misc";
 import { formatMs } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 /**
- * Embedded scanner on the landing page. Same pipeline as the full workbench,
- * trimmed to one action so a visitor can test the claim in two clicks.
+ * Embedded scanner on the landing page. Same pipeline and the same reveal as
+ * the workbench, trimmed to one action so a visitor can test the claim in two
+ * clicks.
  */
 export function QuickScanPreview() {
   const scanner = useScanner();
@@ -26,7 +27,7 @@ export function QuickScanPreview() {
     (!scanner.assets.models.mobilenet_v2.available || !scanner.assets.models.resnet50.available);
 
   async function runQuick() {
-    await scanner.run("mobilenet_v2");
+    await scanner.requestRun("mobilenet_v2");
   }
 
   return (
@@ -49,12 +50,34 @@ export function QuickScanPreview() {
             dragging ? "border-scan/70 bg-scan/5" : "border-line",
           )}
         >
-          <ClaheCompare
-            raw={scanner.cropped}
-            enhanced={scanner.enhanced}
-            enabled={scanner.claheEnabled}
-            className="rounded-lg"
-          />
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
+            <div className="order-2 flex flex-col gap-2 sm:order-1">
+              <p className="text-[14px] leading-relaxed text-ink">
+                {record
+                  ? "The print is read. The receipt below carries the hash."
+                  : scanner.cropped
+                    ? "Captured. Run the engine when you are ready."
+                    : "Drop a print, choose a file, or start from a bundled sample."}
+              </p>
+              <p className="text-[12.5px] leading-relaxed text-ink-muted">
+                Decoded, equalised and turned into a tensor inside this tab. Nothing is uploaded,
+                including to our own Supabase project.
+              </p>
+              {scanner.cropped ? (
+                <p className="font-mono text-[10px] text-ink-faint">
+                  {scanner.sourceLabel} · {scanner.cropped.width} px square
+                </p>
+              ) : null}
+            </div>
+            <div className="order-1 mx-auto w-[168px] sm:order-2 sm:mx-0">
+              <HandReveal
+                gray={scanner.cropped}
+                phase={scanner.reveal}
+                onSettled={scanner.settle}
+              />
+            </div>
+          </div>
+
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <input
               ref={inputRef}
@@ -80,7 +103,7 @@ export function QuickScanPreview() {
               size="sm"
               variant="scan"
               onClick={runQuick}
-              disabled={!ready || scanner.busy}
+              disabled={!ready || scanner.busy || scanner.reveal !== "settled"}
             >
               {scanner.busy ? <Spinner /> : <ScanLine className="h-3.5 w-3.5" />}
               {scanner.busy ? "Reading ridges" : "Verify on this device"}
@@ -129,19 +152,17 @@ export function QuickScanPreview() {
           ) : null}
 
           {!scanner.error && !record ? (
-            <div className="mt-4 flex flex-1 flex-col justify-center gap-3">
-              <p className="text-[14px] leading-relaxed text-ink">
-                Drop a print, choose a file, or start from a bundled sample.
+            <div className="mt-4 flex flex-1 flex-col justify-center gap-2">
+              <p className="text-[13px] leading-relaxed text-ink-muted">
+                The top five candidates, the latency and the privacy counter appear here.
               </p>
-              <p className="text-[12.5px] leading-relaxed text-ink-muted">
-                The image is decoded, equalised and turned into a tensor inside this tab.
-                Nothing is uploaded, including to our own Supabase project.
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+                {scanner.reveal === "scanning"
+                  ? "revealing the print"
+                  : scanner.reveal === "settled"
+                    ? "ready to read"
+                    : "waiting for a capture"}
               </p>
-              {scanner.cropped ? (
-                <p className="font-mono text-[10.5px] text-ink-faint">
-                  {scanner.sourceLabel} · {scanner.cropped.width} x {scanner.cropped.height} px
-                </p>
-              ) : null}
             </div>
           ) : null}
 

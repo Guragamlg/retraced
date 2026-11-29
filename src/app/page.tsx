@@ -1,4 +1,4 @@
-import { HeroJourney, HeroStatic } from "@/components/landing/hero-journey";
+import { HeroStory, HeroProgressNote } from "@/components/landing/hero-story";
 import {
   BentoArchitecture,
   BenchmarkSection,
@@ -11,8 +11,8 @@ import {
 export default function HomePage() {
   return (
     <>
-      <HeroJourney />
-      <HeroStatic />
+      <HeroStory />
+      <HeroProgressNote />
       <PipelineStrip />
       <BentoArchitecture />
       <QuickScanSection />

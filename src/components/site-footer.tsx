@@ -48,7 +48,7 @@ export function SiteFooter() {
             <ul className="space-y-2 text-[13px] text-ink-muted">
               <li>
                 <Link href="/studio" className="transition-colors hover:text-ink">
-                  Live workbench
+                  Scanner
                 </Link>
               </li>
               <li>
