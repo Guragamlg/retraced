@@ -1,0 +1,45 @@
+{
+  "name": "Retraced, Edge Biometrics Lab",
+  "short_name": "Retraced",
+  "description": "Browser-side fingerprint verification with two quantized networks. Built by the Edge Biometrics Lab at GEMS Millennium School, Sharjah.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080c14",
+  "theme_color": "#080c14",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live workbench",
+      "short_name": "Workbench",
+      "url": "/studio"
+    },
+    {
+      "name": "Audit dashboard",
+      "short_name": "Ledger",
+      "url": "/dashboard"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+import { HeroStory, HeroProgressNote } from "@/components/landing/hero-story";
+import {
+  BentoArchitecture,
+  BenchmarkSection,
+  ConversionBand,
+  InstitutionalBand,
+  PipelineStrip,
+  QuickScanSection,
+} from "@/components/landing/sections";
+
+export default function HomePage() {
+  return (
+    <>
+      <HeroStory />
+      <HeroProgressNote />
+      <PipelineStrip />
+      <BentoArchitecture />
+      <QuickScanSection />
+      <BenchmarkSection />
+      <InstitutionalBand />
+      <ConversionBand />
+    </>
+  );
+}

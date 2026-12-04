@@ -1,0 +1,26 @@
+node_modules/
+.next/
+out/
+build/
+.vercel/
+.DS_Store
+*.log
+.env
+.env.local
+.env*.local
+next-env.d.ts
+tsconfig.tsbuildinfo
+public/ort/
+coverage/
+
+# agent skill bundles and local verification scratch
+.agents/
+.skills/
+.tmp-verify/
+
+# skill installer symlinks
+.claude/
+agent/
+
+# logo geometry scratch
+.tmp-logo/
