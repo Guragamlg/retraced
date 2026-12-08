@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   LayoutDashboard,
+  LockKeyhole,
   LogOut,
   Menu,
   ScanLine,
@@ -269,6 +270,14 @@ export function SiteHeader() {
                     >
                       <ScanLine className="h-3.5 w-3.5" />
                       Run a scan
+                    </Link>
+                    <Link
+                      href="/vault"
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+                      role="menuitem"
+                    >
+                      <LockKeyhole className="h-3.5 w-3.5" />
+                      Private vault
                     </Link>
                     <Link
                       href="/dashboard#directory"

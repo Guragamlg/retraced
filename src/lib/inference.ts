@@ -419,6 +419,14 @@ export type InferenceResult = {
   classCount: number;
   outputName: string;
   softmaxApplied: boolean;
+  /**
+   * The full score vector, in class order.
+   *
+   * The private vault needs the whole distribution rather than the top five:
+   * a judge is not one of the 300 dataset classes, so the useful signal is the
+   * shape of the vector, not which class wins.
+   */
+  scores: number[];
 };
 
 /**
@@ -473,6 +481,7 @@ export async function runInference(
     classCount: scores.length,
     outputName: key,
     softmaxApplied: !looksNormalised,
+    scores,
   };
 }
 
