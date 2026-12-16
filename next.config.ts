@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   // ONNX Runtime Web ships WASM binaries and worker entry points. Keeping it
   // external to the server bundle means nothing tries to load it during SSR.
   serverExternalPackages: ["onnxruntime-web"],
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/deck", destination: "/retraced-deck.html" }],
+    };
+  },
   async headers() {
     return [
       {
