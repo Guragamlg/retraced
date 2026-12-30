@@ -18,6 +18,9 @@ const xray = read("src/components/studio/optical-xray.tsx");
 const benchmark = read("src/components/benchmark/local-cpu-benchmark.tsx");
 const brief = read("src/app/brief/page.tsx");
 const briefQr = read("src/components/brief/brief-qr.tsx");
+const globals = read("src/app/globals.css");
+const authShell = read("src/components/auth/auth-shell.tsx");
+const authForm = read("src/components/auth/auth-form.tsx");
 const deckFiles = ["public/retraced-deck.html", "retraced-deck.html"];
 
 function walkTsx(directory) {
@@ -92,6 +95,10 @@ assert.match(brief, /AES-256-GCM/);
 assert.match(brief, /UN SDG 10/);
 assert.ok(briefQr.includes("<svg") && briefQr.includes("<path"), "brief QR must be inline SVG");
 assert.ok(deck.includes("/studio?mode=live-test"), "deck needs guided Live Test links");
+assert.doesNotMatch(globals, /-webkit-mask-image|(?<!webkit-)mask-image|mask-composite/i, "app styles must not use CSS masks");
+assert.match(globals, /@media \(max-width: 720px\), \(pointer: coarse\)[\s\S]*?backdrop-filter: none/);
+assert.ok(authShell.includes("SIMPLE_CLAIMS") && authShell.includes("simpleTitle"), "auth shell needs Simple Language copy");
+assert.ok(authForm.includes("useCopy()") && authForm.includes("simple ? \"Please check your details"), "auth form needs Simple Language copy");
 
 // Check visible app/deck copy across all TSX routes and components. Strip
 // comments first; zero en/em dashes and the banned filler list are policy.

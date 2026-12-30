@@ -11,6 +11,7 @@ import { GoogleMark, MicrosoftMark } from "@/components/auth/provider-marks";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import { useCopy } from "@/components/theme/language-provider";
 
 type Mode = "signin" | "signup";
 
@@ -31,6 +32,7 @@ const STRENGTH_LABEL = ["too short", "weak", "fair", "good", "strong", "excellen
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
+  const { simple } = useCopy();
   const { toast } = useToast();
   const configured = isSupabaseConfigured();
 
@@ -61,6 +63,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [notice, setNotice] = React.useState<string | null>(null);
 
   const strength = passwordStrength(password);
+  const strengthLabels = simple ? ["too short", "weak", "okay", "good", "strong", "great"] : STRENGTH_LABEL;
 
   // A failed callback lands on /login?error=... Set it after mount so the
   // prerendered page stays static, and translate provider failures into the
@@ -181,7 +184,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           className="sweep group flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line bg-surface text-[13.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-hover disabled:opacity-60"
         >
           {pending === "google" ? <Spinner /> : <GoogleMark className="h-4 w-4" />}
-          Continue with Google
+          {simple ? "Sign in with Google" : "Continue with Google"}
         </button>
         <button
           type="button"
@@ -190,7 +193,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           className="sweep group flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-line bg-surface text-[13.5px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-hover disabled:opacity-60"
         >
           {pending === "azure" ? <Spinner /> : <MicrosoftMark className="h-4 w-4" />}
-          Continue with Microsoft
+          {simple ? "Sign in with Microsoft" : "Continue with Microsoft"}
         </button>
       </div>
 
@@ -206,7 +209,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {mode === "signup" ? (
           <label className="block">
             <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
-              full name
+              {simple ? "your name" : "full name"}
             </span>
             <Input
               value={fullName}
@@ -219,7 +222,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
         <label className="block">
           <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
-            email
+            {simple ? "email address" : "email"}
           </span>
           <Input
             type="email"
@@ -239,7 +242,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 "normal-case tracking-normal",
                 strength >= 4 ? "text-good" : strength >= 3 ? "text-scan" : "text-ink-faint",
               )}>
-                {STRENGTH_LABEL[strength]}
+                {strengthLabels[strength]}
               </span>
             ) : null}
           </span>
@@ -250,14 +253,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
               minLength={6}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder={mode === "signup" ? "At least six characters" : ""}
+              placeholder={mode === "signup" ? simple ? "6 or more characters" : "At least six characters" : ""}
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              className="pr-10"
+              className="pr-12"
             />
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-ink-faint transition-colors hover:text-ink"
+              className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded text-ink-faint transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -285,16 +288,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </label>
 
         {error ? (
-          <p className="flex items-start gap-2 rounded-lg border border-crit/40 bg-crit/10 p-2.5 text-[12.5px] leading-relaxed text-crit">
+          <p role="alert" className="flex items-start gap-2 rounded-lg border border-crit/40 bg-crit/10 p-2.5 text-[12.5px] leading-relaxed text-crit">
             <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            {error}
+            {simple ? "Please check your details and try again." : error}
           </p>
         ) : null}
 
         {notice ? (
-          <p className="flex items-start gap-2 rounded-lg border border-scan/40 bg-scan/10 p-2.5 text-[12.5px] leading-relaxed text-scan">
+          <p role="status" className="flex items-start gap-2 rounded-lg border border-scan/40 bg-scan/10 p-2.5 text-[12.5px] leading-relaxed text-scan">
             <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            {notice}
+            {simple ? "Please check your inbox or try another sign-in method." : notice}
           </p>
         ) : null}
 

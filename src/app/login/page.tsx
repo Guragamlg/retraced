@@ -12,6 +12,8 @@ export default function LoginPage() {
     <AuthShell
       title="Sign in to the lab."
       subtitle="An account turns on the audit ledger, the subject directory, and receipt exports."
+      simpleTitle="Sign in to Retraced."
+      simpleSubtitle="Sign in to save results, see subjects and download receipts."
     >
       <AuthForm mode="signin" />
     </AuthShell>

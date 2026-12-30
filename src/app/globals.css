@@ -332,6 +332,33 @@ a {
   backdrop-filter: blur(10px);
 }
 
+@media (max-width: 720px), (pointer: coarse) {
+  .glass-panel,
+  [data-theme="low-contrast"] .glass-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface);
+  }
+
+  .ambient-orb,
+  .ambient-rings,
+  .ambient-particles,
+  .ambient-crosshair {
+    display: none;
+  }
+
+  .magnetic,
+  .magnetic:has(> a:active),
+  .magnetic:has(> button:active) {
+    transform: none;
+    transition: none;
+  }
+
+  .spotlight:hover .spotlight-icon {
+    transform: none;
+  }
+}
+
 .card-surface {
   background:
     linear-gradient(
@@ -454,11 +481,11 @@ a {
 .ambient-grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse 78% 62% at 50% 34%, #000 24%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 34%, #000 24%, transparent 78%);
-  opacity: 0.85;
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1px),
+    radial-gradient(ellipse 78% 62% at 50% 34%, transparent 16%, color-mix(in srgb, var(--canvas) 82%, transparent) 84%);
+  background-size: 26px 26px, 100% 100%;
+  opacity: 0.72;
 }
 
 .ambient-reticule {
@@ -468,9 +495,7 @@ a {
     linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
   background-size: 208px 208px;
-  mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, transparent 40%, #000 100%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, transparent 40%, #000 100%);
-  opacity: 0.5;
+  opacity: 0.24;
 }
 
 .ambient-orb {
@@ -687,44 +712,11 @@ a {
   isolation: isolate;
 }
 
-/* The ring is a conic gradient cut out with a two-layer mask. If a browser
-   cannot composite the mask the gradient would flood the whole control, so the
-   ring is only declared inside a support query. Every other hover state works
-   without it. */
-@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
-  .sweep::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 300ms ease;
-    background: conic-gradient(
-      from calc(var(--sweep-angle, 0deg)),
-      transparent 0turn,
-      color-mix(in srgb, var(--scan) 82%, transparent) 0.09turn,
-      color-mix(in srgb, var(--logo-flame-a) 66%, transparent) 0.18turn,
-      transparent 0.3turn
-    );
-    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-    -webkit-mask-clip: content-box, border-box;
-    mask-clip: content-box, border-box;
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-
-  .sweep:hover::after,
-  .sweep:focus-visible::after {
-    opacity: 1;
-    animation: sweep-rotate 4.5s linear infinite;
-  }
-
-  [data-theme="high-contrast"] .sweep::after {
-    display: none;
-  }
+/* Keep the tactile control response inexpensive and WebKit-safe: the base
+   border carries the cue without a composited mask or a moving gradient. */
+.sweep:hover,
+.sweep:focus-visible {
+  border-color: color-mix(in srgb, var(--scan) 62%, var(--line-strong));
 }
 
 /* Magnetic pull for primary calls to action. Custom properties are written by
@@ -1021,15 +1013,10 @@ a {
   left: 21.5%;
   top: 19.5%;
   width: 57%;
-  aspect-ratio: 1 / 1;
-  background: linear-gradient(152deg, var(--scan), color-mix(in srgb, var(--scan) 58%, var(--logo-flame-a)));
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
+  height: 57%;
+  object-fit: contain;
   opacity: 0;
+  filter: drop-shadow(0 0 4px var(--scan));
   transition: opacity 420ms ease;
 }
 
@@ -1177,12 +1164,6 @@ a {
 .ridge-line {
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-}
-
-.mask-sweep {
-  --edge: calc(var(--sweep, 0) * 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 var(--edge), transparent var(--edge));
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 var(--edge), transparent var(--edge));
 }
 
 /* The beam rides the same variable and fades out over the last two percent, so
