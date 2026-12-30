@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 const CANVAS_EDGE = 320;
 
-export type DamageTool = "pen" | "hide" | "erase";
+export type DamageTool = "pen" | "hide" | "erase" | "smudge";
 
 export type DamageSnapshot = {
   /** 0..1 share of the print area painted or hidden. */
@@ -32,7 +32,7 @@ export type DamageSnapshot = {
 };
 
 type Stroke =
-  | { kind: "pen"; points: Array<[number, number]>; width: number }
+  | { kind: "pen" | "smudge"; points: Array<[number, number]>; width: number }
   | { kind: "hide"; rect: [number, number, number, number] }
   | { kind: "erase"; points: Array<[number, number]>; width: number };
 
@@ -81,14 +81,20 @@ export function DamageCanvas({
 
     const all = draft ? [...strokes, draft] : strokes;
     for (const stroke of all) {
-      if (stroke.kind === "pen") {
-        paintStroke(context, stroke.points, stroke.width, "rgba(0,229,255,0.55)", 255);
+      if (stroke.kind === "pen" || stroke.kind === "smudge") {
+        paintStroke(
+          context,
+          stroke.points,
+          stroke.width * (stroke.kind === "smudge" ? 2.5 : 1),
+          stroke.kind === "smudge" ? "rgba(160,180,205,0.5)" : "rgba(0,229,255,0.55)",
+          255,
+        );
       } else if (stroke.kind === "erase") {
         context.save();
         context.globalCompositeOperation = "destination-out";
         paintStroke(context, stroke.points, stroke.width * 1.6, "rgba(0,0,0,1)", 255);
         context.restore();
-      } else {
+      } else if (stroke.kind === "hide") {
         const [x, y, w, h] = stroke.rect;
         context.fillStyle = "rgba(232,62,112,0.28)";
         context.fillRect(x, y, w, h);
@@ -232,13 +238,23 @@ export function DamageCanvas({
     setDraft(null);
   };
 
-  const preset = (kind: "crossout" | "hide25" | "hide40") => {
+  const preset = (kind: "crossout" | "hide25" | "hide40" | "aged") => {
     const c = CANVAS_EDGE;
     if (kind === "crossout") {
       setStrokes([
         { kind: "pen", points: [[c * 0.16, c * 0.34], [c * 0.84, c * 0.62]], width: 13 },
         { kind: "pen", points: [[c * 0.3, c * 0.78], [c * 0.72, c * 0.2]], width: 13 },
       ]);
+      return;
+    }
+    if (kind === "aged") {
+      const cracks: Stroke[] = Array.from({ length: 12 }, (_, index) => {
+        const x = c * (0.16 + (index % 4) * 0.19);
+        const y = c * (0.18 + Math.floor(index / 4) * 0.22);
+        const drift = index % 2 === 0 ? 1 : -1;
+        return { kind: "pen", points: [[x, y], [x + 4 * drift, y + 9], [x - 2 * drift, y + 17]], width: 3.5 };
+      });
+      setStrokes(cracks);
       return;
     }
     const share = kind === "hide25" ? 0.25 : 0.4;
@@ -305,6 +321,13 @@ export function DamageCanvas({
           className="rounded-full border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan"
         >
           {words(ui.hide40)}
+        </button>
+        <button
+          type="button"
+          onClick={() => preset("aged")}
+          className="rounded-full border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted transition-colors hover:border-line-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan"
+        >
+          {words(ui.agedSkin)}
         </button>
         <span className="flex-1" />
         <button

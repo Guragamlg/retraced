@@ -10,6 +10,7 @@ import { ResultsPanel, ConsensusCompare } from "@/components/studio/results-pane
 import { ClaheCompare } from "@/components/studio/clahe-slider";
 import { VerificationReceipt } from "@/components/studio/verification-receipt";
 import { OcclusionSurvivalCurve } from "@/components/studio/occlusion-survival-curve";
+import { LiveTestMode } from "@/components/studio/live-test-mode";
 import { HandReveal } from "@/components/studio/hand-reveal";
 import { Badge, Meter } from "@/components/ui/misc";
 import { PlainGuide } from "@/components/plain-guide";
@@ -42,6 +43,22 @@ export function StudioWorkspace() {
   const [saved, setSaved] = React.useState(false);
   const [latencyHistory, setLatencyHistory] = React.useState<number[]>([]);
   const [showAdvanced, setShowAdvanced] = React.useState(false);
+  const [liveTestMode, setLiveTestMode] = React.useState(false);
+
+  React.useEffect(() => {
+    const syncMode = () => setLiveTestMode(new URLSearchParams(window.location.search).get("mode") === "live-test");
+    syncMode();
+    window.addEventListener("popstate", syncMode);
+    return () => window.removeEventListener("popstate", syncMode);
+  }, []);
+
+  const selectStudioMode = React.useCallback((live: boolean) => {
+    setLiveTestMode(live);
+    const next = new URL(window.location.href);
+    if (live) next.searchParams.set("mode", "live-test");
+    else next.searchParams.delete("mode");
+    window.history.pushState({}, "", `${next.pathname}${next.search}${next.hash}`);
+  }, []);
 
   React.useEffect(() => {
     if (scanner.record) {
@@ -111,8 +128,14 @@ export function StudioWorkspace() {
     }
   }
 
+  if (liveTestMode) return <LiveTestMode onExit={() => selectStudioMode(false)} />;
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/35 p-1.5" role="group" aria-label="Studio mode">
+        <button type="button" aria-pressed={!liveTestMode} onClick={() => selectStudioMode(false)} className={cn("min-h-10 flex-1 rounded-lg px-3 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan", !liveTestMode ? "bg-surface-raised text-ink shadow-sm" : "text-ink-faint hover:text-ink")}>Full Workbench</button>
+        <button type="button" aria-pressed={liveTestMode} onClick={() => selectStudioMode(true)} className={cn("min-h-10 flex-1 rounded-lg px-3 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan", liveTestMode ? "bg-scan/15 text-scan shadow-sm" : "text-ink-faint hover:text-ink")}>Live Test</button>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link

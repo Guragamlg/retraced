@@ -336,6 +336,7 @@ export function VaultWorkspace() {
               {(
                 [
                   ["pen", copy.identify.toolPen],
+                  ["smudge", copy.identify.toolSmudge],
                   ["hide", copy.identify.toolHide],
                   ["erase", copy.identify.toolErase],
                 ] as const

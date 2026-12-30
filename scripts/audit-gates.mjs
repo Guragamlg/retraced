@@ -11,6 +11,9 @@ const worker = read("public/sw.js");
 const thresholdExplorer = read("src/components/landing/threshold-explorer.tsx");
 const threatModel = read("src/components/controls-drawer.tsx");
 const occlusionCurve = read("src/components/studio/occlusion-survival-curve.tsx");
+const liveTest = read("src/components/studio/live-test-mode.tsx");
+const studioWorkspace = read("src/components/studio/studio-workspace.tsx");
+const vaultSource = read("src/components/vault/vault-source.tsx");
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
 for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample"]) {
@@ -48,12 +51,17 @@ assert.match(bridge, /SCANNER_BRIDGE_ORIGINS/);
 assert.match(bridge, /Access-Control-Allow-Origin/);
 assert.doesNotMatch(bridge, /0\.0\.0\.0/);
 
-for (const [name, source] of [["threshold explorer", thresholdExplorer], ["security drawer", threatModel], ["occlusion curve", occlusionCurve]]) {
+for (const [name, source] of [["threshold explorer", thresholdExplorer], ["security drawer", threatModel], ["occlusion curve", occlusionCurve], ["live test", liveTest], ["studio workspace", studioWorkspace], ["vault capture", vaultSource]]) {
   assert.ok(!/[\u2013\u2014]/.test(source), `${name} must not contain en/em dashes`);
   assert.ok(!banned.test(source), `${name} contains banned filler wording`);
 }
 assert.ok(thresholdExplorer.includes("ISO/IEC 19795") && thresholdExplorer.includes("False accept rate") && thresholdExplorer.includes("False reject rate"));
 assert.ok(threatModel.includes("AES-256-GCM") && threatModel.includes("96-bit IV") && threatModel.includes("presentation-attack resistance"));
 assert.ok(occlusionCurve.includes("const OCCLUSION = [0, 10, 20, 30, 40, 50, 60]") && occlusionCurve.includes("Run occlusion test"));
+assert.ok(studioWorkspace.includes('searchParams.set("mode", "live-test")') && studioWorkspace.includes("LiveTestMode"));
+assert.ok(liveTest.includes("identifyInVault") && liveTest.includes("sealJson") && liveTest.includes("openJson"));
+assert.ok(liveTest.includes("AES-256-GCM") && liveTest.includes("DamageCanvas") && liveTest.includes("Download forensic receipt"));
+assert.doesNotMatch(liveTest, /getUserMedia|mediaDevices/);
+assert.ok(vaultSource.includes("readBridge") && vaultSource.includes("document.addEventListener(\"paste\""));
 
-console.log("Audit gates passed: deck parity/editorial/privacy, threshold explorer, threat model, occlusion simulation, local AES-GCM persistence, matching pipeline, offline shell, and loopback scanner bridge.");
+console.log("Audit gates passed: deck parity/editorial/privacy, guided live test, threshold explorer, threat model, occlusion simulation, local AES-GCM persistence, matching pipeline, offline shell, and loopback scanner bridge.");
