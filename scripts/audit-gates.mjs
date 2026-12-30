@@ -21,6 +21,8 @@ const briefQr = read("src/components/brief/brief-qr.tsx");
 const globals = read("src/app/globals.css");
 const authShell = read("src/components/auth/auth-shell.tsx");
 const authForm = read("src/components/auth/auth-form.tsx");
+const overnight = read("scripts/verify-overnight.mjs");
+const packageJson = read("package.json");
 const deckFiles = ["public/retraced-deck.html", "retraced-deck.html"];
 
 function walkTsx(directory) {
@@ -100,6 +102,8 @@ assert.doesNotMatch(globals, /-webkit-mask-image|(?<!webkit-)mask-image|mask-com
 assert.match(globals, /@media \(max-width: 720px\), \(pointer: coarse\)[\s\S]*?backdrop-filter: none/);
 assert.ok(authShell.includes("SIMPLE_CLAIMS") && authShell.includes("simpleTitle"), "auth shell needs Simple Language copy");
 assert.ok(authForm.includes("useCopy()") && authForm.includes("simple ? \"Please check your details"), "auth form needs Simple Language copy");
+assert.ok(packageJson.includes("verify:overnight") && overnight.includes("identifyInVault") && overnight.includes("sealJson"));
+assert.ok(overnight.includes("synthetic.png") && overnight.includes("untrusted.invalid") && overnight.includes("ort-wasm-simd-threaded.jsep.wasm"));
 
 // Check visible app/deck copy across all TSX routes and components. Strip
 // comments first; zero en/em dashes and the banned filler list are policy.

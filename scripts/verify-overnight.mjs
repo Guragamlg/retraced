@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import Module from "node:module";
+import ts from "typescript";
+import { webcrypto } from "node:crypto";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ORIGIN = "https://retraced-nine.vercel.app";
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+// Load the checked-in TypeScript modules directly without a second matcher
+// implementation or a browser bundler. Type-only imports disappear at emit.
+const originalResolve = Module._resolveFilename;
+Module._resolveFilename = function resolveAlias(request, parent, ...rest) {
+  const mapped = request.startsWith("@/") ? path.join(ROOT, "src", request.slice(2)) : request;
+  return originalResolve.call(this, mapped, parent, ...rest);
+};
+Module._extensions[".ts"] = (module, filename) => {
+  const output = ts.transpileModule(awaitlessRead(filename), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+      esModuleInterop: true,
+    },
+  }).outputText;
+  module._compile(output, filename);
+};
+
+function awaitlessRead(filename) {
+  // Kept synchronous because Node's module loader is synchronous.
+  return readFileSync(filename, "utf8");
+}
+
+const { sealJson, openJson, fromBase64 } = requireTs("src/lib/vault/crypto.ts");
+const { identifyInVault, preparePrint } = requireTs("src/lib/vault/templates.ts");
+const { describeRidgePattern } = requireTs("src/lib/vault/descriptor.ts");
+
+function requireTs(relativePath) {
+  const require = Module.createRequire(import.meta.url);
+  return require(path.join(ROOT, relativePath));
+}
+
+function syntheticPrint(seed) {
+  const width = 160;
+  const height = 160;
+  const data = new Uint8Array(width * height);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const theta = seed.baseAngle + seed.yBend * Math.sin(y / 31 + seed.phase) + seed.xBend * Math.cos(x / 37 + seed.phase);
+      const phase = (x * Math.cos(theta) + y * Math.sin(theta)) / seed.spacing + seed.phase + 0.15 * Math.sin(x / 21) * Math.cos(y / 23);
+      data[y * width + x] = Math.round(128 + 115 * Math.sin(2 * Math.PI * phase));
+    }
+  }
+  return { width, height, data };
+}
+
+const FIXTURES = [
+  { baseAngle: 0.1, yBend: 0.16, phase: 0.2, xBend: 0.14, spacing: 8 },
+  { baseAngle: 0.65, yBend: 0.2, phase: 1.7, xBend: 0.12, spacing: 10 },
+  { baseAngle: 1.1, yBend: 0.19, phase: 3.1, xBend: 0.18, spacing: 7 },
+  { baseAngle: 1.48, yBend: 0.11, phase: 5.2, xBend: 0.14, spacing: 9 },
+];
+
+async function verifyCrypto() {
+  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+  const clear = { subject: "Synthetic Subject 2", tiles: [1, 4, 9], private: true };
+  const sealed = await sealJson(key, clear);
+  const sealedAgain = await sealJson(key, clear);
+  assert.equal(sealed.algorithm, "AES-256-GCM");
+  assert.equal(fromBase64(sealed.iv).byteLength, 12, "GCM IV must be 96 bits");
+  assert.notEqual(sealed.iv, sealedAgain.iv, "separate writes need distinct random IVs");
+  assert.ok(!sealed.ciphertext.includes("Synthetic Subject 2"), "clear payload must not appear in ciphertext");
+  assert.deepEqual(await openJson(key, sealed), clear, "valid ciphertext must round trip");
+
+  const damagedBytes = fromBase64(sealed.ciphertext);
+  damagedBytes[damagedBytes.length - 1] ^= 0x40;
+  const damaged = { ...sealed, ciphertext: Buffer.from(damagedBytes).toString("base64") };
+  await assert.rejects(() => openJson(key, damaged), "ciphertext tampering must fail authentication");
+
+  const wrongKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+  await assert.rejects(() => openJson(wrongKey, sealed), "a different vault key must not open the payload");
+  console.log("PASS crypto: AES-256-GCM round trip, unique 96-bit IV, tamper rejection, wrong-key rejection");
+}
+
+async function verifyMatcher() {
+  const subjects = FIXTURES.slice(0, 3).map((fixture, index) => {
+    const gray = syntheticPrint(fixture);
+    const { enhanced } = preparePrint(gray, null);
+    return {
+      row: { id: `synthetic-${index + 1}`, display_name: `Synthetic Subject ${index + 1}` },
+      template: { descriptor: describeRidgePattern(enhanced), signature: [], thumbnail: "" },
+    };
+  });
+
+  for (let index = 0; index < subjects.length; index += 1) {
+    const result = await identifyInVault(subjects, { gray: syntheticPrint(FIXTURES[index]), mask: null });
+    assert.equal(result.identifiedAs, subjects[index].row.display_name, `subject ${index + 1} must rank and identify itself`);
+    assert.equal(result.ranked[0].id, subjects[index].row.id, `subject ${index + 1} must lead the ranked vault`);
+    assert.ok(result.ranked[0].score >= 0.8, "positive needs the project score threshold");
+  }
+
+  const stranger = await identifyInVault(subjects, { gray: syntheticPrint(FIXTURES[3]), mask: null });
+  assert.equal(stranger.identifiedAs, null, "stranger must not be named as a vault member");
+  assert.equal(stranger.rejected, true);
+  assert.equal(stranger.reason, "below-threshold");
+  assert.equal(stranger.ranked.length, 3);
+  console.log("PASS matcher: project identifyInVault ranks and recognizes three synthetic subjects and rejects a stranger");
+}
+
+async function freePort() {
+  const server = createServer();
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  await new Promise((resolve) => server.close(resolve));
+  return address.port;
+}
+
+async function waitFor(check, label, timeoutMs = 25_000) {
+  const started = Date.now();
+  let lastError;
+  while (Date.now() - started < timeoutMs) {
+    try {
+      const result = await check();
+      if (result) return result;
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`${label} did not become ready${lastError ? `: ${lastError.message}` : ""}`);
+}
+
+async function stop(child) {
+  if (!child || child.exitCode !== null) return;
+  child.kill("SIGTERM");
+  await Promise.race([
+    new Promise((resolve) => child.once("exit", resolve)),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]);
+  if (child.exitCode === null) child.kill("SIGKILL");
+}
+
+async function verifyScannerBridge() {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "retraced-bridge-check-"));
+  const port = await freePort();
+  const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=", "base64");
+  await writeFile(path.join(directory, "synthetic.png"), image);
+  const child = spawn(process.execPath, [path.join(ROOT, "scripts/scanner-bridge.mjs")], {
+    cwd: ROOT,
+    env: { ...process.env, SCANNER_SCAN_DIR: directory, SCANNER_BRIDGE_PORT: String(port) },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let logs = "";
+  child.stdout.on("data", (chunk) => { logs += chunk.toString(); });
+  child.stderr.on("data", (chunk) => { logs += chunk.toString(); });
+  try {
+    const url = `http://127.0.0.1:${port}/latest-scan`;
+    await waitFor(async () => (await fetch(url)).status === 200, "scanner bridge");
+
+    const allowed = await fetch(url, { headers: { Origin: ORIGIN } });
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers.get("access-control-allow-origin"), ORIGIN);
+    assert.equal(allowed.headers.get("access-control-allow-private-network"), "true");
+    const payload = await allowed.json();
+    assert.equal(payload.fileName, "synthetic.png");
+    assert.equal(payload.bytes, image.byteLength);
+    assert.equal(Buffer.from(payload.image.split(",")[1], "base64").byteLength, image.byteLength);
+
+    const blocked = await fetch(url, { headers: { Origin: "https://untrusted.invalid" } });
+    assert.equal(blocked.status, 403, "untrusted browser origins must be blocked");
+    const preflight = await fetch(url, { method: "OPTIONS", headers: { Origin: ORIGIN, "Access-Control-Request-Private-Network": "true" } });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-private-network"), "true");
+    console.log("PASS scanner bridge: loopback read, allowed origin/PNA, correct fixture bytes, untrusted origin denied");
+  } catch (error) {
+    if (child.exitCode !== null) throw new Error(`${error.message}\nBridge log:\n${logs}`);
+    throw error;
+  } finally {
+    await stop(child);
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function verifyRoutesAndAssets() {
+  const port = await freePort();
+  const child = spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "start", "-H", "127.0.0.1", "-p", String(port)], {
+    cwd: ROOT,
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let logs = "";
+  child.stdout.on("data", (chunk) => { logs += chunk.toString(); });
+  child.stderr.on("data", (chunk) => { logs += chunk.toString(); });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    await waitFor(async () => {
+      const response = await fetch(base);
+      return response.status === 200;
+    }, "production Next server");
+
+    for (const route of ["/", "/studio?mode=live-test", "/dashboard", "/login", "/signup", "/brief", "/deck", "/retraced-deck.html"]) {
+      const response = await fetch(`${base}${route}`, { redirect: "manual" });
+      assert.equal(response.status, 200, `${route} should return 200 (received ${response.status})`);
+      const body = await response.text();
+      assert.ok(body.length > 300, `${route} should have a rendered document`);
+      if (route === "/brief") assert.match(body, /Judge Technical Brief|Judge brief/);
+      if (route.startsWith("/studio")) assert.match(body, /Scan one finger|Live Test|Fingerprint/);
+      if (route === "/deck") assert.match(body, /id="slide-12"/);
+    }
+
+    const assets = [
+      ["/manifest.webmanifest", "application/manifest+json"],
+      ["/samples/sample-06.jpg", "image/jpeg"],
+      ["/ort/1/ort-wasm-simd-threaded.jsep.wasm", "application/wasm"],
+    ];
+    for (const [asset, contentType] of assets) {
+      const response = await fetch(`${base}${asset}`);
+      assert.equal(response.status, 200, `${asset} must be served`);
+      assert.ok((response.headers.get("content-type") ?? "").includes(contentType), `${asset} content type must include ${contentType}`);
+      assert.ok((await response.arrayBuffer()).byteLength > 0, `${asset} must not be empty`);
+    }
+
+    const callback = await fetch(`${base}/auth/callback?next=https%3A%2F%2Fevil.invalid`, { redirect: "manual" });
+    assert.equal(callback.status, 307);
+    assert.equal(new URL(callback.headers.get("location")).pathname, "/login");
+    assert.equal(new URL(callback.headers.get("location")).searchParams.get("error"), "missing_code");
+    const callbackTarget = new URL(callback.headers.get("location"));
+    assert.ok(["localhost", "127.0.0.1"].includes(callbackTarget.hostname), "callback redirect must stay on loopback");
+    assert.equal(callbackTarget.port, String(port));
+
+    const signout = await fetch(`${base}/auth/signout`, { method: "POST", redirect: "manual" });
+    assert.equal(signout.status, 307);
+    const signoutTarget = new URL(signout.headers.get("location"));
+    assert.ok(["localhost", "127.0.0.1"].includes(signoutTarget.hostname), "signout redirect must stay on loopback");
+    assert.equal(signoutTarget.port, String(port));
+    assert.equal(signoutTarget.pathname, "/");
+    console.log("PASS routes/assets: eight routes, manifest/sample/ONNX WASM and same-origin auth redirects");
+  } catch (error) {
+    if (child.exitCode !== null) throw new Error(`${error.message}\nNext log:\n${logs}`);
+    throw error;
+  } finally {
+    await stop(child);
+  }
+}
+
+await verifyCrypto();
+await verifyMatcher();
+await verifyScannerBridge();
+await verifyRoutesAndAssets();
+console.log("Overnight verification passed. Browser interaction and visual checks remain separate.");
