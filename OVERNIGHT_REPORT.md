@@ -29,6 +29,7 @@ Work is on the active branch `arena/540213af-retraced`, from base `8f2cfcf5dcc1b
 - `node --check scripts/scanner-bridge.mjs` and `node --check` of the standalone deck script: pass.
 - `git diff --check`: pass. `public/manifest.webmanifest`: valid JSON.
 - Bridge local HTTP smoke: latest JPG returned as a data URL; request with `Origin: https://untrusted.invalid` returned HTTP 403. CORS/PNA and actual browser request behavior are not proven by this curl test.
+- Production-server HTTP smoke returned 200 for `/`, `/studio`, `/dashboard`, `/login`, `/signup`, `/deck` and `/retraced-deck.html`. This is route availability only, not browser interaction or visual verification.
 - No Playwright browser screenshots, viewport matrix, dynamic egress capture, live encrypted-row inspection, or three-cycle visual refinement results are available.
 
 ## Remaining gaps and external dependencies
