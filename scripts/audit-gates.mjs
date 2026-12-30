@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const deck = read("public/retraced-deck.html");
@@ -14,6 +14,19 @@ const occlusionCurve = read("src/components/studio/occlusion-survival-curve.tsx"
 const liveTest = read("src/components/studio/live-test-mode.tsx");
 const studioWorkspace = read("src/components/studio/studio-workspace.tsx");
 const vaultSource = read("src/components/vault/vault-source.tsx");
+const xray = read("src/components/studio/optical-xray.tsx");
+const benchmark = read("src/components/benchmark/local-cpu-benchmark.tsx");
+const brief = read("src/app/brief/page.tsx");
+const briefQr = read("src/components/brief/brief-qr.tsx");
+const deckFiles = ["public/retraced-deck.html", "retraced-deck.html"];
+
+function walkTsx(directory) {
+  return readdirSync(new URL(`../${directory}`, import.meta.url), { withFileTypes: true }).flatMap((entry) => {
+    const relative = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) return walkTsx(relative);
+    return entry.isFile() && entry.name.endsWith(".tsx") ? [relative] : [];
+  });
+}
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
 for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample"]) {
@@ -64,4 +77,32 @@ assert.ok(liveTest.includes("AES-256-GCM") && liveTest.includes("DamageCanvas") 
 assert.doesNotMatch(liveTest, /getUserMedia|mediaDevices/);
 assert.ok(vaultSource.includes("readBridge") && vaultSource.includes("document.addEventListener(\"paste\""));
 
-console.log("Audit gates passed: deck parity/editorial/privacy, guided live test, threshold explorer, threat model, occlusion simulation, local AES-GCM persistence, matching pipeline, offline shell, and loopback scanner bridge.");
+// Phase 2: the X-Ray canvases and device benchmark must use project operations,
+// not canned timings. ONNX is timed only after a real cached or loaded session.
+assert.match(xray, /applyCLAHE|enhanced/);
+assert.match(xray, /describeRidgePattern|coherence/);
+assert.match(benchmark, /applyCLAHE\(sample\.gray/);
+assert.match(benchmark, /describeRidgePattern\(enhanced\)/);
+assert.match(benchmark, /crypto\.subtle\.encrypt/);
+assert.match(benchmark, /crypto\.subtle\.decrypt/);
+assert.match(benchmark, /cachedSession\(id\)/);
+assert.match(benchmark, /No local cached session was available/);
+assert.match(brief, /@page\s*\{\s*size:\s*A4 portrait/);
+assert.match(brief, /AES-256-GCM/);
+assert.match(brief, /UN SDG 10/);
+assert.ok(briefQr.includes("<svg") && briefQr.includes("<path"), "brief QR must be inline SVG");
+assert.ok(deck.includes("/studio?mode=live-test"), "deck needs guided Live Test links");
+
+// Check visible app/deck copy across all TSX routes and components. Strip
+// comments first; zero en/em dashes and the banned filler list are policy.
+const uiSources = [...walkTsx("src/app"), ...walkTsx("src/components"), ...deckFiles];
+for (const path of uiSources) {
+  const source = read(path)
+    .replace(/{\/\*[\s\S]*?\*\/}/g, " ")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|\s)\/\/[^\n]*/g, "$1 ");
+  assert.ok(!/[\u2013\u2014]/.test(source), `${path} contains an en/em dash`);
+  assert.ok(!banned.test(source), `${path} contains banned filler wording`);
+}
+
+console.log("Audit gates passed: deck parity/editorial/privacy, guided live test, X-Ray pipeline, measured local CPU benchmark, printable brief, threshold explorer, threat model, occlusion simulation, local AES-GCM persistence, matching pipeline, offline shell, and loopback scanner bridge.");

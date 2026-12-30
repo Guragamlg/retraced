@@ -11,6 +11,7 @@ import { ClaheCompare } from "@/components/studio/clahe-slider";
 import { VerificationReceipt } from "@/components/studio/verification-receipt";
 import { OcclusionSurvivalCurve } from "@/components/studio/occlusion-survival-curve";
 import { LiveTestMode } from "@/components/studio/live-test-mode";
+import { OpticalXray } from "@/components/studio/optical-xray";
 import { HandReveal } from "@/components/studio/hand-reveal";
 import { Badge, Meter } from "@/components/ui/misc";
 import { PlainGuide } from "@/components/plain-guide";
@@ -43,6 +44,7 @@ export function StudioWorkspace() {
   const [saved, setSaved] = React.useState(false);
   const [latencyHistory, setLatencyHistory] = React.useState<number[]>([]);
   const [showAdvanced, setShowAdvanced] = React.useState(false);
+  const [showXray, setShowXray] = React.useState(false);
   const [liveTestMode, setLiveTestMode] = React.useState(false);
 
   React.useEffect(() => {
@@ -356,6 +358,12 @@ export function StudioWorkspace() {
       ) : null}
 
       <OcclusionSurvivalCurve print={scanner.cropped} />
+
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/30 p-3">
+        <div><p className="mono-label">{simple ? "Image views" : "Optical X-Ray"}</p><p className="mt-1 text-[11px] text-ink-muted">{simple ? "Inspect the real print and its ridge tiles." : "Inspect the real CLAHE output, structure tensor directions and local tile quality."}</p></div>
+        <button type="button" aria-expanded={showXray} aria-controls="studio-xray" onClick={() => setShowXray((current) => !current)} className="min-h-11 shrink-0 rounded-full border border-line-strong px-3 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted hover:border-scan/50 hover:text-scan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan">{showXray ? simple ? "Hide views" : "Hide X-Ray" : simple ? "Show views" : "Open X-Ray View"}</button>
+      </div>
+      {showXray ? <div id="studio-xray"><OpticalXray raw={scanner.cropped} enhanced={scanner.enhanced} /></div> : null}
 
       {/* Everything an operator needs only once lives here. */}
       <details

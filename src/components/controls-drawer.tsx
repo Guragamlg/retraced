@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import * as Popover from "@radix-ui/react-popover";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, Contrast, Eclipse, Moon, RotateCcw, ShieldCheck, Sun, Type, X } from "lucide-react";
+import { Check, Contrast, Eclipse, FileText, Moon, RotateCcw, ShieldCheck, Sun, Type, X } from "lucide-react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useLanguage } from "@/components/theme/language-provider";
 import { cn } from "@/lib/utils";
@@ -212,6 +213,7 @@ export function ControlsDrawer() {
           </fieldset>
 
           <div className="mx-1 mt-1 h-px bg-line" />
+          <Link href="/brief" className="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-[11.5px] text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"><FileText className="h-3.5 w-3.5 text-scan" aria-hidden="true" />{mode === "simple" ? "Print judge sheet" : "Judge technical brief"}</Link>
           <SecurityThreatModel simple={mode === "simple"} />
 
           <div className="mx-1 mt-1 h-px bg-line" />

@@ -66,6 +66,11 @@ export function SiteFooter() {
                   Create an account
                 </Link>
               </li>
+              <li>
+                <Link href="/brief" className="transition-colors hover:text-ink">
+                  Judge technical brief
+                </Link>
+              </li>
             </ul>
           </div>
 
