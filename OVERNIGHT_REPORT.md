@@ -16,7 +16,7 @@ This run began from `arena/540213af-retraced` at `8f2cfcf`, based on the merged 
 ## Phase log
 
 - Phase 0: repository, route, runtime, PWA and Supabase inventory recorded. Typecheck and deeper audits are in progress.
-- Phase 1: existing PWA, runtime, model caching and graceful metrics fallback were audited. Pending final verification.
+- Phase 1: confirmed all 26 versioned ONNX runtime files are generated, including both JSEP files; Cache API weights and byte-progress UI are already present. Added `/deck` and `/retraced-deck.html` to the service worker shell list. Supabase live RLS audit found a missing `scan_logs` UPDATE policy and `profiles` DELETE policy; applied `complete_profile_and_scan_log_rls` migration and synced `supabase/schema.sql` plus `supabase/migrations/20261128130000_complete_profile_and_scan_log_rls.sql`. Live policy audit now confirms one UID-guarded policy for each CRUD command on all four public tables. Bucket has light/heavy models and label map; metrics JSON remains absent and falls back. `npm run typecheck` and `npm run build` pass.
 - Phase 2: existing hardware capture, encrypted vault, matching, damage canvas and receipt were audited. Missing items, if any, will be listed explicitly rather than presented as complete.
 - Phase 3: landing, dashboard, theme and language systems were audited. Pending visual verification.
 - Phase 4: deck already contains the calibrated gesture and snap engine, mirrored swipe direction, touch/trackpad controls, private media opt-in, and calibration diagnostics. Pending exhaustive regression verification.
