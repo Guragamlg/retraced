@@ -98,7 +98,7 @@ export function OpticalXray({ raw, enhanced, mask = null }: { raw: GrayImage | n
   const tiles = React.useMemo(() => enhanced ? buildTiles(enhanced, mask) : [], [enhanced, mask]);
   const [active, setActive] = React.useState<Tile | null>(null);
   const labels = simple
-    ? ["Raw print", "Ridges restored", "Ridge direction", "Tile quality"]
+    ? ["Raw print", "Ridges restored", "Ridge flow", "Tile quality"]
     : ["Raw optical input", "CLAHE restored ridges", "Sobel orientation field", "Occlusion and tile quality"];
 
   React.useEffect(() => {
@@ -141,19 +141,30 @@ export function OpticalXray({ raw, enhanced, mask = null }: { raw: GrayImage | n
     const row = Math.min(GRID - 1, Math.floor(((event.clientY - rect.top) / rect.height) * GRID));
     setActive(tiles[row * GRID + col] ?? null);
   };
+  const moveTileWithKeys = (event: React.KeyboardEvent<HTMLCanvasElement>) => {
+    const deltas: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const delta = deltas[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const row = active?.row ?? 0;
+    const col = active?.col ?? 0;
+    const nextRow = Math.max(0, Math.min(GRID - 1, row + delta[1]));
+    const nextCol = Math.max(0, Math.min(GRID - 1, col + delta[0]));
+    setActive(tiles[nextRow * GRID + nextCol] ?? null);
+  };
 
   return (
     <section className="card-surface top-light mt-4 p-3.5 sm:p-4" aria-labelledby="xray-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><p className="mono-label">{simple ? "Live image views" : "Optical X-Ray, live pipeline"}</p><h2 id="xray-title" className="mt-1 font-display text-[17px] font-medium text-ink">{simple ? "See four steps in the print" : "Four synchronized optical stages"}</h2><p className="mt-1 text-[11px] text-ink-muted">{simple ? "These views come from the print on this page. Move over a tile for its local reading." : "Every view is derived from the active capture in this tab. Hover or tap a tile for its local measurements."}</p></div>
+        <div><p className="mono-label">{simple ? "Live image views" : "Optical X-Ray, live pipeline"}</p><h2 id="xray-title" className="mt-1 font-display text-[17px] font-medium text-ink">{simple ? "See four steps in the print" : "Four synchronized optical stages"}</h2><p id="xray-help" className="mt-1 text-[11px] text-ink-muted">{simple ? "These views come from the print on this page. Use arrow keys or touch a tile for its local reading." : "Every view is derived from the active capture in this tab. Use arrow keys, hover or tap a tile for its local measurements."}</p></div>
         {!enhanced ? <span className="font-mono text-[9px] text-ink-faint">Load a print to render the pipeline</span> : null}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        {labels.map((label, index) => <figure key={label} className="min-w-0 rounded-xl border border-line bg-canvas-deep/35 p-2"><figcaption className="mb-1.5 flex items-center justify-between gap-2"><span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted">0{index + 1} / {label}</span><span className="font-mono text-[8px] text-ink-faint">288 px</span></figcaption><canvas ref={(element) => { refs.current[index] = element; }} width={EDGE} height={EDGE} onPointerMove={updateTile} onPointerDown={updateTile} onPointerLeave={() => setActive(null)} aria-label={`${label} computed from active fingerprint`} className={cn("block aspect-square w-full rounded-md border border-line bg-canvas-deep", enhanced ? "touch-pan-y" : "opacity-40")} /></figure>)}
+        {labels.map((label, index) => <figure key={label} className="min-w-0 rounded-xl border border-line bg-canvas-deep/35 p-2"><figcaption className="mb-1.5 flex items-center justify-between gap-2"><span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted">0{index + 1} / {label}</span><span className="font-mono text-[8px] text-ink-faint">288 px</span></figcaption><canvas ref={(element) => { refs.current[index] = element; }} width={EDGE} height={EDGE} role="img" tabIndex={enhanced ? 0 : -1} onFocus={() => setActive((current) => current ?? tiles[0] ?? null)} onKeyDown={moveTileWithKeys} onPointerMove={updateTile} onPointerDown={updateTile} aria-describedby="xray-help" aria-label={`${label}. ${simple ? "Use arrow keys or touch to choose a tile." : "Use arrow keys, hover or touch to inspect a tile."}`} className={cn("block aspect-square w-full rounded-md border border-line bg-canvas-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan", enhanced ? "touch-pan-y" : "opacity-40")} /></figure>)}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-line bg-surface/30 px-2.5 py-2 font-mono text-[9px]" aria-live="polite">
-        {active ? <><span className="text-ink">Tile {active.row + 1}.{active.col + 1}</span><span className="text-ink-muted">contrast {(active.contrast * 100).toFixed(1)}%</span><span className="text-ink-muted">coherence {(active.coherence * 100).toFixed(1)}%</span><span className={active.masked ? "text-crit" : active.included ? "text-good" : "text-warn"}>{active.masked ? "masked out" : active.included ? "included in score" : "weak ridge, downweighted"}</span></> : <span className="text-ink-faint">{simple ? "Move over a tile to inspect it." : "Hover or touch any canvas tile to inspect measured local contrast, coherence and mask state."}</span>}
-        <span className="ml-auto flex gap-2 text-[8px]"><span className="text-good">green, included</span><span className="text-warn">amber, weak</span><span className="text-crit">red, masked</span></span>
+        {active ? <><span className="text-ink">Tile {active.row + 1}.{active.col + 1}</span><span className="text-ink-muted">contrast {(active.contrast * 100).toFixed(1)}%</span><span className="text-ink-muted">{simple ? "ridge quality " : "coherence "}{(active.coherence * 100).toFixed(1)}%</span><span className={active.masked ? "text-crit" : active.included ? "text-good" : "text-warn"}>{simple ? active.masked ? "covered" : active.included ? "used" : "weak ridge" : active.masked ? "masked out" : active.included ? "included in score" : "weak ridge, downweighted"}</span></> : <span className="text-ink-faint">{simple ? "Use arrow keys or touch a tile to inspect it." : "Use arrow keys, hover or touch any canvas tile to inspect local contrast, coherence and mask state."}</span>}
+        <span className="ml-auto flex gap-2 text-[8px]"><span className="text-good">green, {simple ? "used" : "included"}</span><span className="text-warn">amber, weak</span><span className="text-crit">red, {simple ? "covered" : "masked"}</span></span>
       </div>
     </section>
   );

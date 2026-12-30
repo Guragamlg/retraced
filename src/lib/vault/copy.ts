@@ -185,7 +185,7 @@ export const VAULT_COPY = {
     restore: { standard: "Restore", simple: "Bring a copy back" },
     openBackup: { standard: "Open a backup", simple: "Open a saved copy" },
     chooseFile: { standard: "Choose file", simple: "Pick the file" },
-    unlockDevice: { standard: "Unlock this device", simple: "Open it here" },
+    unlockDevice: { standard: "Open this device", simple: "Open it here" },
     passphrase: { standard: "Passphrase", simple: "Password" },
     passphrasePlaceholder: { standard: "At least 12 characters", simple: "12 characters or more" },
     passphraseHint: {

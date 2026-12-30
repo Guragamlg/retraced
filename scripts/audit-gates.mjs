@@ -21,15 +21,16 @@ const briefQr = read("src/components/brief/brief-qr.tsx");
 const globals = read("src/app/globals.css");
 const authShell = read("src/components/auth/auth-shell.tsx");
 const authForm = read("src/components/auth/auth-form.tsx");
+const studioPage = read("src/app/studio/page.tsx");
 const overnight = read("scripts/verify-overnight.mjs");
 const packageJson = read("package.json");
 const deckFiles = ["public/retraced-deck.html", "retraced-deck.html"];
 
-function walkTsx(directory) {
+function walkUiSource(directory) {
   return readdirSync(new URL(`../${directory}`, import.meta.url), { withFileTypes: true }).flatMap((entry) => {
     const relative = `${directory}/${entry.name}`;
-    if (entry.isDirectory()) return walkTsx(relative);
-    return entry.isFile() && entry.name.endsWith(".tsx") ? [relative] : [];
+    if (entry.isDirectory()) return walkUiSource(relative);
+    return entry.isFile() && (entry.name.endsWith(".tsx") || entry.name.endsWith(".ts")) ? [relative] : [];
   });
 }
 
@@ -87,6 +88,10 @@ assert.ok(vaultSource.includes("readBridge") && vaultSource.includes("document.a
 // not canned timings. ONNX is timed only after a real cached or loaded session.
 assert.match(xray, /applyCLAHE|enhanced/);
 assert.match(xray, /describeRidgePattern|coherence/);
+assert.match(xray, /onKeyDown=\{moveTileWithKeys\}/);
+assert.match(xray, /tabIndex=\{enhanced \? 0 : -1\}/);
+assert.match(studioPage, /searchParams/);
+assert.match(studioPage, /initialLiveTestMode/);
 assert.match(benchmark, /applyCLAHE\(sample\.gray/);
 assert.match(benchmark, /describeRidgePattern\(enhanced\)/);
 assert.match(benchmark, /crypto\.subtle\.encrypt/);
@@ -107,7 +112,7 @@ assert.ok(overnight.includes("synthetic.png") && overnight.includes("untrusted.i
 
 // Check visible app/deck copy across all TSX routes and components. Strip
 // comments first; zero en/em dashes and the banned filler list are policy.
-const uiSources = [...walkTsx("src/app"), ...walkTsx("src/components"), ...deckFiles];
+const uiSources = [...walkUiSource("src/app"), ...walkUiSource("src/components"), ...walkUiSource("src/lib"), ...deckFiles];
 for (const path of uiSources) {
   const source = read(path)
     .replace(/{\/\*[\s\S]*?\*\/}/g, " ")

@@ -35,7 +35,7 @@ const STAGES = [
   { id: "verify", label: "Verify", hint: "engine and verdict" },
 ] as const;
 
-export function StudioWorkspace() {
+export function StudioWorkspace({ initialLiveTestMode = false }: { initialLiveTestMode?: boolean }) {
   const scanner = useScanner();
   const { user } = useAuth();
   const { simple } = useCopy();
@@ -45,7 +45,7 @@ export function StudioWorkspace() {
   const [latencyHistory, setLatencyHistory] = React.useState<number[]>([]);
   const [showAdvanced, setShowAdvanced] = React.useState(false);
   const [showXray, setShowXray] = React.useState(false);
-  const [liveTestMode, setLiveTestMode] = React.useState(false);
+  const [liveTestMode, setLiveTestMode] = React.useState(initialLiveTestMode);
 
   React.useEffect(() => {
     const syncMode = () => setLiveTestMode(new URLSearchParams(window.location.search).get("mode") === "live-test");

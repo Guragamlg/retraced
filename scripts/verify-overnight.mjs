@@ -13,6 +13,7 @@ import { webcrypto } from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = "https://retraced-nine.vercel.app";
+const GLOBAL_CSS = readFileSync(path.join(ROOT, "src/app/globals.css"), "utf8");
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 // Load the checked-in TypeScript modules directly without a second matcher
@@ -68,6 +69,31 @@ const FIXTURES = [
   { baseAngle: 1.1, yBend: 0.19, phase: 3.1, xBend: 0.18, spacing: 7 },
   { baseAngle: 1.48, yBend: 0.11, phase: 5.2, xBend: 0.14, spacing: 9 },
 ];
+
+function luminance(hex) {
+  const values = [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);
+  const linear = values.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function verifyThemeContrast() {
+  let minimum = Infinity;
+  for (const theme of ["dark", "light", "high-contrast", "low-contrast"]) {
+    const match = GLOBAL_CSS.match(new RegExp(`\\[data-theme="${theme}"\\]\\s*\\{([^}]+)\\}`));
+    assert.ok(match, `theme ${theme} token block must exist`);
+    const tokens = Object.fromEntries([...match[1].matchAll(/--(canvas|surface|ink|ink-muted|ink-faint|scan):\s*(#[0-9a-f]{6})/gi)].map((entry) => [entry[1], entry[2]]));
+    assert.ok(tokens.canvas && tokens.surface && tokens.ink && tokens["ink-muted"] && tokens["ink-faint"] && tokens.scan, `${theme} needs accessible text and surface tokens`);
+    for (const surface of [tokens.canvas, tokens.surface]) {
+      for (const text of [tokens.ink, tokens["ink-muted"], tokens["ink-faint"], tokens.scan]) {
+        const values = [luminance(surface), luminance(text)].sort((a, b) => b - a);
+        const ratio = (values[0] + 0.05) / (values[1] + 0.05);
+        minimum = Math.min(minimum, ratio);
+        assert.ok(ratio >= 4.5, `${theme} ${text} on ${surface} has ${ratio.toFixed(2)}:1 contrast`);
+      }
+    }
+  }
+  console.log(`PASS theme contrast: all four theme token pairs meet 4.5:1 (lowest sampled ${minimum.toFixed(2)}:1)`);
+}
 
 async function verifyCrypto() {
   const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
@@ -212,7 +238,7 @@ async function verifyRoutesAndAssets() {
       const body = await response.text();
       assert.ok(body.length > 300, `${route} should have a rendered document`);
       if (route === "/brief") assert.match(body, /Judge Technical Brief|Judge brief/);
-      if (route.startsWith("/studio")) assert.match(body, /Scan one finger|Live Test|Fingerprint/);
+      if (route.startsWith("/studio")) assert.match(body, /Clean enroll, damaged test, blind reveal/, "mode query must render the guided test in initial HTML");
       if (route === "/deck") assert.match(body, /id="slide-12"/);
     }
 
@@ -251,6 +277,7 @@ async function verifyRoutesAndAssets() {
   }
 }
 
+verifyThemeContrast();
 await verifyCrypto();
 await verifyMatcher();
 await verifyScannerBridge();

@@ -54,7 +54,7 @@ export function AmbientField() {
   }, []);
 
   return (
-    <div className="ambient-field" aria-hidden="true">
+    <div className="ambient-field print:hidden" aria-hidden="true">
       <div className="ambient-mesh" />
       <div className="ambient-grid" />
       <div className="ambient-reticule" />
