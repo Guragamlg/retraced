@@ -32,9 +32,10 @@ function walkTsx(directory) {
 }
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
-for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample"]) {
+for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test"]) {
   assert.ok(deck.includes(required), `deck is missing ${required}`);
 }
+assert.equal([...deck.matchAll(/<section class="slide(?: active)?"/g)].length, 12, "deck must retain twelve slides");
 assert.ok(worker.includes("/deck") && worker.includes("/retraced-deck.html"), "deck routes must be in the offline shell");
 
 // Enforce the presentation's no-dash and banned-copy rules on page text plus
