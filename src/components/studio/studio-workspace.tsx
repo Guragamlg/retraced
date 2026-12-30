@@ -9,6 +9,7 @@ import { EnginePanel, ControlPanel } from "@/components/studio/engine-panel";
 import { ResultsPanel, ConsensusCompare } from "@/components/studio/results-panel";
 import { ClaheCompare } from "@/components/studio/clahe-slider";
 import { VerificationReceipt } from "@/components/studio/verification-receipt";
+import { OcclusionSurvivalCurve } from "@/components/studio/occlusion-survival-curve";
 import { HandReveal } from "@/components/studio/hand-reveal";
 import { Badge, Meter } from "@/components/ui/misc";
 import { PlainGuide } from "@/components/plain-guide";
@@ -330,6 +331,8 @@ export function StudioWorkspace() {
           <VerificationReceipt record={scanner.record} />
         </div>
       ) : null}
+
+      <OcclusionSurvivalCurve print={scanner.cropped} />
 
       {/* Everything an operator needs only once lives here. */}
       <details

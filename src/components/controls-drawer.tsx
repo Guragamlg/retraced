@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import * as Popover from "@radix-ui/react-popover";
-import { Check, Contrast, Eclipse, Moon, RotateCcw, Sun, Type } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Check, Contrast, Eclipse, Moon, RotateCcw, ShieldCheck, Sun, Type, X } from "lucide-react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useLanguage } from "@/components/theme/language-provider";
 import { cn } from "@/lib/utils";
@@ -211,6 +212,9 @@ export function ControlsDrawer() {
           </fieldset>
 
           <div className="mx-1 mt-1 h-px bg-line" />
+          <SecurityThreatModel simple={mode === "simple"} />
+
+          <div className="mx-1 mt-1 h-px bg-line" />
 
           <button
             type="button"
@@ -226,5 +230,82 @@ export function ControlsDrawer() {
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+function SecurityThreatModel({ simple }: { simple: boolean }) {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <button
+          type="button"
+          className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[11.5px] text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+        >
+          <ShieldCheck className="h-3.5 w-3.5 text-scan" aria-hidden="true" />
+          {simple ? "How data stays private" : "Security and threat model"}
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-canvas/75" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[91] max-h-[min(88dvh,780px)] w-[min(94vw,680px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line-strong bg-canvas p-4 shadow-[0_24px_80px_rgba(0,0,0,0.4)] sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="mono-label">security and scope</p>
+              <Dialog.Title className="mt-1 font-display text-[21px] font-medium text-ink">
+                {simple ? "What stays on this device" : "Security and threat model"}
+              </Dialog.Title>
+              <Dialog.Description className="mt-1 max-w-xl text-[12px] leading-relaxed text-ink-muted">
+                {simple
+                  ? "A clear view of what this browser protects, and what it cannot promise."
+                  : "Trust boundaries, key handling, partial-print trade-offs and the limits of the evaluation."}
+              </Dialog.Description>
+            </div>
+            <Dialog.Close asChild>
+              <button type="button" aria-label="Close security and threat model" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-line text-ink-muted hover:bg-surface-hover hover:text-ink">
+                <X className="h-4 w-4" />
+              </button>
+            </Dialog.Close>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <ThreatCard title={simple ? "Device boundary" : "Client-side trust boundary"}>
+              {simple
+                ? "Print pixels and matching run in this browser. Saved templates are encrypted before they reach the database. The browser, device and loaded page must still be trusted."
+                : "Capture pixels, preprocessing and inference run in the browser. Supabase can receive encrypted template bytes plus account and scan metadata. The browser runtime, device and page scripts are inside the trust boundary. A compromised device or script could access data while unlocked."}
+            </ThreatCard>
+            <ThreatCard title="AES-256-GCM key lifecycle">
+              {simple
+                ? "A 256-bit key is made in this browser and kept in its local key store. Each saved template uses a fresh random 12-byte IV. A backup may contain key material, so protect it."
+                : "The browser generates an extractable AES-256-GCM key and stores it in IndexedDB. Each template is sealed with a fresh random 96-bit IV. Optional passphrase recovery wraps the key with PBKDF2. Explicit backup can export raw key material or a wrapped copy. Supabase has no decryption key."}
+            </ThreatCard>
+            <ThreatCard title={simple ? "Partial print and fake print" : "Occlusion and presentation attacks"}>
+              {simple
+                ? "Matching some visible ridges can help with a worn or partly covered print. That does not prove a finger is real. A photo or mold may still fool a reader without anti-spoof checks."
+                : "Occlusion tolerance can preserve continuity when ridges are missing, but it is not liveness detection. This application does not claim presentation-attack resistance. A spoof may pass unless a suitable sensor and independently tested anti-spoof controls are used."}
+            </ThreatCard>
+            <ThreatCard title="ISO/IEC 19795 evaluation scope">
+              {simple
+                ? "The landing slider is an example only. It is not a certified test. Real error rates need a defined group of people, sensor, test plan and independent results."
+                : "ISO/IEC 19795 provides biometric performance testing and reporting guidance. The landing FAR, FRR and EER explorer is a conceptual simulation, not a conformance test, certification or measured result. Valid claims need a defined population, protocol, sensor conditions and independent evaluation."}
+            </ThreatCard>
+          </div>
+
+          <p className="mt-4 rounded-xl border border-warn/35 bg-warn/5 p-3 text-[10.5px] leading-relaxed text-ink-muted">
+            {simple
+              ? "Do not use a match alone to make a high impact decision. Get consent and keep a human review path."
+              : "Do not treat a match as proof of identity or use it as the only basis for a high impact decision. Obtain appropriate consent, keep a human review path and validate the exact deployment."}
+          </p>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+function ThreatCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-surface/45 p-3">
+      <h3 className="font-display text-[13px] font-medium text-ink">{title}</h3>
+      <p className="mt-1.5 text-[11px] leading-[1.6] text-ink-muted">{children}</p>
+    </section>
   );
 }

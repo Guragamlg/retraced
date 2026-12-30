@@ -1,4 +1,5 @@
 import { HeroStory, HeroProgressNote } from "@/components/landing/hero-story";
+import { ThresholdExplorer } from "@/components/landing/threshold-explorer";
 import {
   BentoArchitecture,
   BenchmarkSection,
@@ -16,6 +17,7 @@ export default function HomePage() {
       <PipelineStrip />
       <BentoArchitecture />
       <QuickScanSection />
+      <ThresholdExplorer />
       <BenchmarkSection />
       <InstitutionalBand />
       <ConversionBand />

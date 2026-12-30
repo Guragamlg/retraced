@@ -8,6 +8,9 @@ const crypto = read("src/lib/vault/crypto.ts");
 const templates = read("src/lib/vault/templates.ts");
 const bridge = read("scripts/scanner-bridge.mjs");
 const worker = read("public/sw.js");
+const thresholdExplorer = read("src/components/landing/threshold-explorer.tsx");
+const threatModel = read("src/components/controls-drawer.tsx");
+const occlusionCurve = read("src/components/studio/occlusion-survival-curve.tsx");
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
 for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample"]) {
@@ -45,4 +48,12 @@ assert.match(bridge, /SCANNER_BRIDGE_ORIGINS/);
 assert.match(bridge, /Access-Control-Allow-Origin/);
 assert.doesNotMatch(bridge, /0\.0\.0\.0/);
 
-console.log("Audit gates passed: deck parity/editorial/privacy, local AES-GCM persistence, matching pipeline, offline shell, and loopback scanner bridge.");
+for (const [name, source] of [["threshold explorer", thresholdExplorer], ["security drawer", threatModel], ["occlusion curve", occlusionCurve]]) {
+  assert.ok(!/[\u2013\u2014]/.test(source), `${name} must not contain en/em dashes`);
+  assert.ok(!banned.test(source), `${name} contains banned filler wording`);
+}
+assert.ok(thresholdExplorer.includes("ISO/IEC 19795") && thresholdExplorer.includes("False accept rate") && thresholdExplorer.includes("False reject rate"));
+assert.ok(threatModel.includes("AES-256-GCM") && threatModel.includes("96-bit IV") && threatModel.includes("presentation-attack resistance"));
+assert.ok(occlusionCurve.includes("const OCCLUSION = [0, 10, 20, 30, 40, 50, 60]") && occlusionCurve.includes("Run occlusion test"));
+
+console.log("Audit gates passed: deck parity/editorial/privacy, threshold explorer, threat model, occlusion simulation, local AES-GCM persistence, matching pipeline, offline shell, and loopback scanner bridge.");
