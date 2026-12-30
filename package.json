@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "audit:gates": "node scripts/audit-gates.mjs",
     "postinstall": "node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('public/ort',{recursive:true});for(const f of fs.readdirSync('node_modules/onnxruntime-web/dist'))if(f.endsWith('.wasm')||f.endsWith('.mjs'))fs.copyFileSync(path.join('node_modules/onnxruntime-web/dist',f),path.join('public/ort',f))\"",
     "prebuild": "node scripts/copy-ort-wasm.mjs"
   },

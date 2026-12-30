@@ -24,12 +24,13 @@ Two quantized ONNX models run on the visitor's own CPU through ONNX Runtime Web.
 
 ## Scanning hardware
 
-There is no camera path in this project. A print reaches the page in one of three ways:
+There is no camera path in this project. A print reaches the page in one of four ways:
 
 | Source | How it works |
 | --- | --- |
 | WebHID reader | `Connect reader` opens the device once, then every finger placement streams a capture report. Chrome and Edge expose this. |
-| Local bridge | For readers that ship a vendor daemon, point the panel at the endpoint that prints base64 frames, for example `http://127.0.0.1:8000/scan`. |
+| Local bridge | Set `SCANNER_SCAN_DIR` to the reader's capture folder and run `node scripts/scanner-bridge.mjs`. Studio reads the newest image from `http://127.0.0.1:8765/latest-scan` on demand. The bridge binds to loopback and restricts CORS to the production host and local development; set `SCANNER_BRIDGE_ORIGINS` to add a trusted origin. |
+| Clipboard | Paste an image with Ctrl+V or Cmd+V while Studio is focused outside a text field. |
 | File or sample | Six bundled prints and any png, jpg, webp or bmp file, for testing without hardware. |
 
 The reader parser finds the frame inside a report by matching the known capture layouts (256 square, 304 by 256, 512 square) and strips a header of up to 64 bytes, so a reader that prepends a status word still works. A scan from a reader verifies by itself once the weights are on disk: place a finger, watch the print land, read the verdict.
@@ -80,7 +81,7 @@ The scroll story runs the same on a phone as on a laptop, and the way it does th
 
 ## Database
 
-`supabase/schema.sql` is the full, idempotent schema: three tables, row level security policies, the signup trigger and the storage bucket with its policies.
+`supabase/schema.sql` is the full, idempotent schema: profiles, enrolled subjects, encrypted subject vault, scan logs, row level security policies, the signup trigger and the storage bucket policies.
 
 ## Scripts
 
