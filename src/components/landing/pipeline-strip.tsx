@@ -11,7 +11,7 @@ const PIPELINE = [
   { icon: LockKeyhole, label: "AES-256-GCM Vault", metric: "04 / seal", standard: "Fresh 12-byte IV, encrypted template payload.", simple: "A new key lock protects each saved print." },
 ] as const;
 
-export function PipelineStrip() {
+export function InteractivePipelineStrip() {
   const [active, setActive] = React.useState(0);
   const { simple } = useCopy();
   const current = PIPELINE[active];

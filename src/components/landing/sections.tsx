@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Cpu, Fingerprint, Gauge, LockKeyhole, ShieldCheck, Waves } from "lucide-react";
+import { ArrowRight, Cpu, Fingerprint, Gauge, Layers, LockKeyhole, ScanEye, ShieldCheck, Waves } from "lucide-react";
 import { Badge, SectionHeading } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
 import { Reveal, DrawnRule } from "@/components/motion/reveal";
@@ -13,7 +13,46 @@ import { FALLBACK_METRICS, MODEL_LIST, type FallbackMetrics } from "@/lib/models
 import { useCursorSpotlight } from "@/lib/hover";
 import { cn, formatBytes } from "@/lib/utils";
 
-/* ------------------------------------------------------------- pipeline */
+/* ------------------------------------------------------------- restored optical pipeline */
+
+const PIPELINE = [
+  { icon: ScanEye, label: "capture", note: "one frame from the reader" },
+  { icon: Waves, label: "clahe", note: "8 x 8, clip 2.0" },
+  { icon: Layers, label: "tensor", note: "NHWC float32 / 255" },
+  { icon: Cpu, label: "inference", note: "WASM, single thread" },
+  { icon: ShieldCheck, label: "seal", note: "hash and receipt" },
+];
+
+export function OriginalPipelineStrip() {
+  return (
+    <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {PIPELINE.map((step, index) => {
+          const Icon = step.icon;
+          return (
+            <li
+              key={step.label}
+              className="flex items-center gap-2.5 rounded-lg border border-line bg-surface/30 px-2.5 py-2"
+            >
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-scan/25 bg-scan/10 text-scan">
+                <Icon className="h-3.5 w-3.5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[12.5px] text-ink">
+                  <span className="mr-1.5 font-mono text-[9px] text-ink-faint">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {step.label}
+                </p>
+                <p className="truncate font-mono text-[9px] text-ink-faint">{step.note}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
 
 /* ------------------------------------------------------------- claims */
 

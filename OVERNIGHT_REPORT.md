@@ -1,4 +1,4 @@
-# Retraced v3.0 Overnight Report
+# Retraced v3.1 Restoration and Integration Report
 
 ## v3.1 forensic baseline record
 
@@ -13,10 +13,16 @@
 - **Base:** `adad6f0900c4463f8be0fd08484e6fc24488ab6d`
 - **Pull request:** [#3, Retraced v3.0 flagship redesign](https://github.com/Guragamlg/retraced/pull/3)
 - **Vercel preview:** [retraced-git-arena-446fadae-retraced-mentalist10.vercel.app](https://retraced-git-arena-446fadae-retraced-mentalist10.vercel.app)
-- **Preview state:** READY for commit `05b8df5dd873818e1477a5fd6d5c5734b97c6812`.
+- **Preview state:** historical v3.0 deployment was READY for `05b8df5dd873818e1477a5fd6d5c5734b97c6812`; current v3.1 deployment status must be rechecked before delivery.
 - **Production:** no production promotion or merge was performed. The PR is open. The URL above is the branch preview, not a production claim.
 
-## Phase results
+## v3.1 phase progress
+
+- **Phase 1 partial:** exact baseline CSS restoration and spring active-nav indicator landed in `817abe2`. This does not finish Phase 1: homepage story restoration is being handled in Phase 2, and the six original nav links plus Cmd+K behavior still require verification against the acceptance list.
+- **Phase 2 in progress:** restored the baseline home page's `HeroStory`, `HeroProgressNote`, original pipeline section and section order; retained the v3 exclusion, interactive pipeline, benchmark, threshold explorer, and other additions. Added a local CLAHE comparison inset and kept the tour available from the restored story. Typecheck, audit gates, and diff check pass on this working tree. No production build or browser visual check has yet been run for v3.1.
+- **Phases 3–6:** pending.
+
+## Historical v3.0 phase record
 
 1. **Design system and navigation:** added the architectural v3.0 treatment, six-route navigation, Live Judge Test entry, multi-column footer, build stamp, and working Cmd/Ctrl+K palette for routes, themes, language, benchmark, tour, deck, and brief.
 2. **Homepage experience:** replaced the former landing hero composition with a browser-local scanner comparison, real CLAHE output, synthetic pen stress, four-persona exclusion demo, selectable pipeline stages, device benchmark trigger, FAR/FRR explorer, closing CTA, and four-step guided tour. Actual and simulated values remain distinguished.

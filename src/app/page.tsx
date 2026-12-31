@@ -1,6 +1,6 @@
-import { InteractiveHero } from "@/components/landing/interactive-hero";
+import { HeroStory, HeroProgressNote } from "@/components/landing/hero-story";
 import { ExclusionSimulator } from "@/components/landing/exclusion-simulator";
-import { PipelineStrip } from "@/components/landing/pipeline-strip";
+import { InteractivePipelineStrip } from "@/components/landing/pipeline-strip";
 import { ThresholdExplorer } from "@/components/landing/threshold-explorer";
 import { LocalCpuBenchmark } from "@/components/benchmark/local-cpu-benchmark";
 import {
@@ -8,19 +8,22 @@ import {
   BenchmarkSection,
   ConversionBand,
   InstitutionalBand,
+  OriginalPipelineStrip,
   QuickScanSection,
 } from "@/components/landing/sections";
 
 export default function HomePage() {
   return (
     <>
-      <InteractiveHero />
+      <HeroStory />
+      <HeroProgressNote />
       <ExclusionSimulator />
-      <PipelineStrip />
-      <div className="mx-auto max-w-7xl px-5 sm:px-8"><LocalCpuBenchmark compact /></div>
-      <ThresholdExplorer />
+      <OriginalPipelineStrip />
+      <InteractivePipelineStrip />
       <BentoArchitecture />
       <QuickScanSection />
+      <ThresholdExplorer />
+      <div className="mx-auto max-w-7xl px-5 sm:px-8"><LocalCpuBenchmark compact /></div>
       <BenchmarkSection />
       <InstitutionalBand />
       <ConversionBand />

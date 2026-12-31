@@ -105,7 +105,7 @@ for (const route of ["/studio", "/lab", "/security", "/dashboard", "/deck", "/br
 assert.ok(header.includes("Live Judge Test") && commandPalette.includes("metaKey || event.ctrlKey"));
 assert.ok(header.includes("layoutId=\"primary-nav-active\"") && header.includes("stiffness: 520"));
 assert.ok(commandPalette.includes("retraced:run-benchmark") && commandPalette.includes("retraced:start-tour"));
-assert.ok(homepage.includes("InteractiveHero") && homepage.includes("ExclusionSimulator") && homepage.includes("PipelineStrip"));
+assert.ok(homepage.includes("HeroStory") && homepage.includes("ExclusionSimulator") && homepage.includes("OriginalPipelineStrip") && homepage.includes("InteractivePipelineStrip"));
 assert.ok(forensicLab.includes("applyCLAHE") && forensicLab.includes("describeRidgePattern") && forensicLab.includes("compareDescriptors"));
 assert.doesNotMatch(forensicLab, /getUserMedia|mediaDevices/);
 assert.ok(forensicLab.includes("Multi-hazard arena") && forensicLab.includes("Open image"));

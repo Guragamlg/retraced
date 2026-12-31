@@ -3,8 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Fingerprint, ScanLine, ShieldCheck } from "lucide-react";
+import { ArrowRight, Fingerprint, ScanLine, ShieldCheck, Sparkles } from "lucide-react";
 import { FingerprintVisor } from "@/components/fingerprint-visor";
+import { InteractiveOpticalPrint } from "@/components/landing/optical-print-inset";
+import { GuidedTour } from "@/components/landing/guided-tour";
 import { useCopy } from "@/components/theme/language-provider";
 import { PLAIN } from "@/lib/copy";
 import { Button } from "@/components/ui/button";
@@ -63,6 +65,19 @@ export function HeroStory() {
   const reduce = useReducedMotion();
   const { simple } = useCopy();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [tourOpen, setTourOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const openTour = () => setTourOpen(true);
+    window.addEventListener("retraced:start-tour", openTour);
+    try {
+      if (window.sessionStorage.getItem("retraced-tour-pending") === "1") {
+        window.sessionStorage.removeItem("retraced-tour-pending");
+        setTourOpen(true);
+      }
+    } catch { /* The hero button stays available when storage is disabled. */ }
+    return () => window.removeEventListener("retraced:start-tour", openTour);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -102,7 +117,9 @@ export function HeroStory() {
   const trimmed = simple;
 
   return (
+    <>
     <section
+      id="hero-tour"
       ref={containerRef}
       className="relative h-[260vh] sm:h-[300vh] lg:h-[400vh]"
       aria-label="Scroll story: how Retraced verifies a fingerprint"
@@ -124,6 +141,9 @@ export function HeroStory() {
                 compact
                 className="h-full w-full"
               />
+              <div className="absolute bottom-[7%] right-[-5%] z-20 w-[clamp(116px,21vw,190px)] sm:bottom-[6%] sm:right-[-2%]">
+                <InteractiveOpticalPrint />
+              </div>
             </div>
           </motion.div>
 
@@ -153,8 +173,8 @@ export function HeroStory() {
             <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 lg:mt-7 lg:gap-3">
               <Magnetic strength={6}>
                 <Button asChild size="lg" variant="scan" className="sweep group h-10 px-5 text-[14px] sm:h-12 sm:px-6 sm:text-[15px]">
-                  <Link href="/studio">
-                    Open the scanner
+                  <Link href="/studio?mode=live-test">
+                    Launch Live Judge Test
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </Button>
@@ -164,6 +184,7 @@ export function HeroStory() {
                   <Link href="/login">Sign in</Link>
                 </Button>
               </Magnetic>
+              <button type="button" onClick={() => setTourOpen(true)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint transition-colors hover:text-scan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan"><Sparkles className="h-3.5 w-3.5" />Take 60s Tour</button>
             </div>
 
             {/* The beats. Cross-fading opacity only: a blur here would filter a
@@ -232,6 +253,8 @@ export function HeroStory() {
         </div>
       </div>
     </section>
+    <GuidedTour open={tourOpen} onOpenChange={setTourOpen} />
+    </>
   );
 }
 
