@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Download,
   Gauge,
+  LockKeyhole,
   Plus,
   Search,
   ShieldCheck,
@@ -253,6 +254,7 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="outline"><Link href="/vault"><LockKeyhole className="h-3.5 w-3.5" />Encrypted vault</Link></Button>
           <Button type="button" size="sm" variant="outline" onClick={() => void refresh()} disabled={loading}>
             {loading ? <Spinner /> : <Activity className="h-3.5 w-3.5" />}
             Refresh

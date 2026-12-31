@@ -32,7 +32,7 @@ export default function BriefPage() {
       <article className="brief-sheet overflow-hidden rounded-2xl border border-line bg-surface p-4 text-ink shadow-[0_18px_60px_rgba(0,0,0,0.12)] sm:p-6">
         <header className="flex items-center justify-between gap-4 border-b border-line pb-3">
           <div className="flex items-center gap-3"><GmsMark size={42} priority /><div><p className="font-mono text-[8px] uppercase tracking-[0.16em] text-ink-faint">GEMS Millennium School, Sharjah</p><h1 className="mt-0.5 font-display text-[24px] font-semibold tracking-[-0.04em]">Retraced <span className="text-scan">/ Edge Biometrics Lab</span></h1></div></div>
-          <div className="text-right font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint"><p>Judge brief</p><p className="mt-1">January 7 mock</p></div>
+          <div className="text-right font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint"><p>Retraced v3.0</p><p className="mt-1">January 7 mock</p><p className="mt-1">GEMS Millennium School</p></div>
         </header>
 
         <section className="mt-3 grid gap-3 sm:grid-cols-[1.1fr_0.9fr]">
@@ -56,6 +56,7 @@ export default function BriefPage() {
           <div className="rounded-xl border border-line bg-surface/45 p-3"><h2 className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-faint">Evaluation scope and access</h2><p className="mt-1.5 text-[9.5px] leading-relaxed text-ink-muted">The FAR, FRR and EER explorer is simulated. ISO/IEC 19795 informs biometric performance testing and reporting, but this project is not an ISO conformance test. Retraced aligns with the intent of UN SDG 10, reduced inequalities, as a student access project. No UN endorsement is implied.</p></div>
         </section>
 
+        <nav aria-label="Retraced project routes" className="brief-screen-only mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2 font-mono text-[8px] uppercase tracking-[0.08em] text-ink-faint"><Link href="/studio?mode=live-test">Live test</Link><Link href="/lab">Forensic lab</Link><Link href="/security">Security</Link><Link href="/deck">12-slide deck</Link><Link href="/dashboard">Dashboard</Link></nav>
         <footer className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
           <div><p className="font-mono text-[8px] uppercase tracking-[0.12em] text-ink-faint">Open the live project</p><a href="https://retraced-nine.vercel.app/" className="mt-1 block font-mono text-[9px] text-scan">retraced-nine.vercel.app</a></div>
           <div className="flex items-center gap-2"><BriefQr /><p className="max-w-32 font-mono text-[8px] leading-relaxed text-ink-faint">Scan to open Retraced on your device.</p></div>

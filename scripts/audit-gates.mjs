@@ -16,12 +16,21 @@ const studioWorkspace = read("src/components/studio/studio-workspace.tsx");
 const vaultSource = read("src/components/vault/vault-source.tsx");
 const xray = read("src/components/studio/optical-xray.tsx");
 const benchmark = read("src/components/benchmark/local-cpu-benchmark.tsx");
+const forensicLab = read("src/components/lab/forensic-lab.tsx");
+const securityCenter = read("src/components/security/security-center.tsx");
+const homepage = read("src/app/page.tsx");
 const brief = read("src/app/brief/page.tsx");
 const briefQr = read("src/components/brief/brief-qr.tsx");
 const globals = read("src/app/globals.css");
 const authShell = read("src/components/auth/auth-shell.tsx");
 const authForm = read("src/components/auth/auth-form.tsx");
 const studioPage = read("src/app/studio/page.tsx");
+const tenFinger = read("src/components/studio/ten-finger-enrollment.tsx");
+const qualityRadar = read("src/components/studio/quality-radar.tsx");
+const dashboard = read("src/components/dashboard/dashboard-client.tsx");
+const header = read("src/components/site-header.tsx");
+const footer = read("src/components/site-footer.tsx");
+const commandPalette = read("src/components/command-palette.tsx");
 const overnight = read("scripts/verify-overnight.mjs");
 const packageJson = read("package.json");
 const deckFiles = ["public/retraced-deck.html", "retraced-deck.html"];
@@ -35,7 +44,7 @@ function walkUiSource(directory) {
 }
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
-for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test"]) {
+for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test", "V3.0 / GEMS", "href=\"/lab\"", "href=\"/security\"", "href=\"/brief\"", "k==='c'", "k==='l'", "k==='p'", "k==='n'", "getUserMedia", "audioLoop()"]) {
   assert.ok(deck.includes(required), `deck is missing ${required}`);
 }
 assert.equal([...deck.matchAll(/<section class="slide(?: active)?"/g)].length, 12, "deck must retain twelve slides");
@@ -92,6 +101,25 @@ assert.match(xray, /onKeyDown=\{moveTileWithKeys\}/);
 assert.match(xray, /tabIndex=\{enhanced \? 0 : -1\}/);
 assert.match(studioPage, /searchParams/);
 assert.match(studioPage, /initialLiveTestMode/);
+for (const route of ["/studio", "/lab", "/security", "/dashboard", "/deck", "/brief"]) assert.ok(header.includes(`href: \"${route}\"`) || commandPalette.includes(`href: \"${route}\"`), `navigation should include ${route}`);
+assert.ok(header.includes("Live Judge Test") && commandPalette.includes("metaKey || event.ctrlKey"));
+assert.ok(commandPalette.includes("retraced:run-benchmark") && commandPalette.includes("retraced:start-tour"));
+assert.ok(homepage.includes("InteractiveHero") && homepage.includes("ExclusionSimulator") && homepage.includes("PipelineStrip"));
+assert.ok(forensicLab.includes("applyCLAHE") && forensicLab.includes("describeRidgePattern") && forensicLab.includes("compareDescriptors"));
+assert.doesNotMatch(forensicLab, /getUserMedia|mediaDevices/);
+assert.ok(forensicLab.includes("Multi-hazard arena") && forensicLab.includes("Open image"));
+assert.ok(forensicLab.includes("extractCandidateMinutiae") && forensicLab.includes("Crossing-number candidates"));
+assert.ok(securityCenter.includes("crypto.subtle.encrypt") && securityCenter.includes("tamperRejected") && securityCenter.includes("wrongKeyRejected"));
+assert.ok(securityCenter.includes("Threat model and limits") && securityCenter.includes("strict row-level security"));
+assert.ok(footer.includes("Retraced v3.0") && footer.includes("NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA"));
+assert.ok(tenFinger.includes("Left thumb") && tenFinger.includes("Right little") && tenFinger.includes("sealJson"));
+assert.match(studioWorkspace, /Full Workbench/);
+assert.match(studioWorkspace, /Share QR/);
+assert.match(studioWorkspace, /QualityRadar/);
+assert.doesNotMatch(studioWorkspace, /getUserMedia|mediaDevices/);
+assert.match(overnight, /verifyMinutiae/);
+assert.ok(qualityRadar.includes("<svg") && qualityRadar.includes("not a match confidence score"));
+assert.ok(dashboard.includes("/vault") && dashboard.includes("LocalCpuBenchmark") && dashboard.includes("Search subject, label or status"));
 assert.match(benchmark, /applyCLAHE\(sample\.gray/);
 assert.match(benchmark, /describeRidgePattern\(enhanced\)/);
 assert.match(benchmark, /crypto\.subtle\.encrypt/);
@@ -101,6 +129,8 @@ assert.match(benchmark, /No local cached session was available/);
 assert.match(brief, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(brief, /AES-256-GCM/);
 assert.match(brief, /UN SDG 10/);
+assert.match(brief, /Retraced v3\.0/);
+for (const route of ["/lab", "/security", "/studio?mode=live-test", "/dashboard"]) assert.ok(brief.includes(route), `brief should link ${route}`);
 assert.ok(briefQr.includes("<svg") && briefQr.includes("<path"), "brief QR must be inline SVG");
 assert.ok(deck.includes("/studio?mode=live-test"), "deck needs guided Live Test links");
 assert.doesNotMatch(globals, /-webkit-mask-image|(?<!webkit-)mask-image|mask-composite/i, "app styles must not use CSS masks");

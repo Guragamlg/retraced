@@ -226,6 +226,9 @@
   --color-canvas: var(--canvas);
   --color-canvas-deep: var(--canvas-deep);
   --color-surface: var(--surface);
+  --color-surface-0: var(--canvas);
+  --color-surface-1: var(--surface);
+  --color-surface-2: var(--surface-raised);
   --color-surface-raised: var(--surface-raised);
   --color-surface-hover: var(--surface-hover);
   --color-line: var(--line);
@@ -357,6 +360,44 @@ a {
   .spotlight:hover .spotlight-icon {
     transform: none;
   }
+}
+
+.architectural-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 52%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 52%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+}
+
+.optical-reticle {
+  position: relative;
+}
+
+.optical-reticle::before,
+.optical-reticle::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  border-color: var(--scan);
+  opacity: 0.64;
+}
+
+.optical-reticle::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.optical-reticle::after {
+  right: 10px;
+  bottom: 10px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
 }
 
 .card-surface {
@@ -1330,4 +1371,12 @@ a {
     box-shadow: none !important;
     border: 1px solid #999999 !important;
   }
+}
+
+.tour-target {
+  position: relative;
+  z-index: 71;
+  outline: 2px solid var(--scan);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--scan) 13%, transparent);
 }
