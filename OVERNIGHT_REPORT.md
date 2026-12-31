@@ -13,7 +13,7 @@
 - **Base:** `adad6f0900c4463f8be0fd08484e6fc24488ab6d`
 - **Pull request:** [#3, Retraced v3.0 flagship redesign](https://github.com/Guragamlg/retraced/pull/3)
 - **Vercel preview:** [retraced-git-arena-446fadae-retraced-mentalist10.vercel.app](https://retraced-git-arena-446fadae-retraced-mentalist10.vercel.app)
-- **Preview state:** historical v3.0 deployment was READY for `05b8df5dd873818e1477a5fd6d5c5734b97c6812`; current v3.1 deployment status must be rechecked before delivery.
+- **Preview state:** the Vercel preview for v3.1 commit `67ce86fa459715b5fa7e49662b9d24002656a319` was BUILDING at the last check. Recheck the follow-up stamp deployment before delivery.
 - **Production:** no production promotion or merge was performed. The PR is open. The URL above is the branch preview, not a production claim.
 
 ## v3.1 phase progress
@@ -23,7 +23,7 @@
 - **Phase 3:** reskinned the Lab and Security page headers with the shared optical-reticle treatment and palette panel, while preserving local-only image tools, the Web Crypto exercise, and threat model. Updated procedural validation to require both minutiae classes; current six deterministic geometries produce 19 endings and 29 bifurcations. Typecheck, audit gates, and whitespace check pass.
 - **Phase 4:** baseline comparison shows Studio's original scanner workflow is unchanged; v3 additions are additive `TenFingerEnrollment`, `QualityRadar`, and Share QR. Dashboard's existing workbench is retained with the additive encrypted-vault entry. Existing gates assert scanner camera APIs are absent from Studio and Lab and verify the new workbench/vault capabilities. Typecheck, gates, and diff checks pass.
 - **Phase 5:** added pathname-keyed route transitions using opacity and transform only, with reduced-motion handling. The audit retains checks for four theme tokens, mobile backdrop-filter removal, copy policy, and the Simple Language auth copy. Interactive browser verification of every theme/language combination remains pending.
-- **Phase 6:** synchronized both standalone deck copies, retained the offline slides and requested controls, updated the footer, brief, and deck to v3.1 build stamps, and completed the one-page print brief. Production build and all overnight checks pass. The Vercel deployment state will be recorded after this branch push.
+- **Phase 6:** synchronized both standalone deck copies, retained the offline slides and requested controls, updated the footer, brief, and deck to `Retraced v3.1 · Build 67ce86f`, and completed the one-page print brief. Production build and all overnight checks pass. Footer and brief use Vercel's commit SHA when available, with `67ce86f` as their local fallback.
 
 ## Historical v3.0 phase record
 
@@ -93,7 +93,7 @@ All commits below are on `arena/446fadae-retraced` and pushed to the remote bran
 | v3.1 phase 3 | `450331a` | Lab/security/palette reskin and minutiae fixture validation |
 | v3.1 phase 4 | `7a085dc` | Record Studio and dashboard baseline reconciliation |
 | v3.1 phase 5 | `30cb54f` | Add reduced-motion-safe route transitions and audit constraints |
-| v3.1 phase 6 | pending | Sync deck and brief, stamp v3.1, and complete verification |
+| v3.1 phase 6 | `67ce86f` | Sync deck and brief, stamp v3.1, and complete verification |
 
 ## Remaining review items
 

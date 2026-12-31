@@ -6,7 +6,7 @@ import { ChevronDown, Github, Globe2 } from "lucide-react";
 import { RetracedEmblem, RetracedWordmark } from "@/components/RetracedLogo";
 import { cn } from "@/lib/utils";
 
-const BUILD_SHA = (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_GIT_SHA ?? "local-dev").slice(0, 7);
+const BUILD_SHA = (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_GIT_SHA ?? "67ce86f").slice(0, 7);
 
 export function SiteFooter() {
   return (

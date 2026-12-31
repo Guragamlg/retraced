@@ -45,7 +45,7 @@ function walkUiSource(directory) {
 }
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
-for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test", "Retraced v3.1 · Build 30cb54f", "href=\"/lab\"", "href=\"/security\"", "href=\"/brief\"", "k==='c'", "k==='l'", "k==='p'", "k==='n'", "getUserMedia", "audioLoop()"]) {
+for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test", "Retraced v3.1 · Build 67ce86f", "href=\"/lab\"", "href=\"/security\"", "href=\"/brief\"", "k==='c'", "k==='l'", "k==='p'", "k==='n'", "getUserMedia", "audioLoop()"]) {
   assert.ok(deck.includes(required), `deck is missing ${required}`);
 }
 assert.equal([...deck.matchAll(/<section class="slide(?: active)?"/g)].length, 12, "deck must retain twelve slides");
