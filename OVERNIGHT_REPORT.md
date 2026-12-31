@@ -24,7 +24,7 @@
 - **Base:** `adad6f0900c4463f8be0fd08484e6fc24488ab6d`
 - **Pull request:** [#3, Retraced v3.0 flagship redesign](https://github.com/Guragamlg/retraced/pull/3)
 - **Vercel preview:** [retraced-git-arena-446fadae-retraced-mentalist10.vercel.app](https://retraced-git-arena-446fadae-retraced-mentalist10.vercel.app)
-- **Preview state:** the last recorded Vercel check was for the earlier v3.1 preview at `8612398df8a0c0e22d891e67a61b8741848bde08`, reported BUILDING (deployment `dpl_4q4AhoNPo9t4LDqErjr7bD8o72vv`) with no build completion in the captured log. The current v3.2 preview deployment state has not been inspected. The previous code-bearing v3.1 commit `67ce86fa459715b5fa7e49662b9d24002656a319` was READY. No production promotion or merge was performed.
+- **Preview state:** the last recorded Vercel check was for the earlier v3.1 preview at `8612398df8a0c0e22d891e67a61b8741848bde08`, reported BUILDING (deployment `dpl_4q4AhoNPo9t4LDqErjr7bD8o72vv`) with no build completion in the captured log. After push of v3.2 commit `31573c7`, `gh pr checks 3` showed Vercel Preview Comments passing and the Vercel deployment check still pending at [the Vercel build](https://vercel.com/mentalist10/retraced/9Ky7mM6ydX7YYfej1DztnHQw8YBq). The previous code-bearing v3.1 commit `67ce86fa459715b5fa7e49662b9d24002656a319` was READY. No production promotion or merge was performed.
 - **Production:** no production promotion or merge was performed. The PR is open. The URL above is the branch preview, not a production claim.
 
 ## v3.1 phase progress
