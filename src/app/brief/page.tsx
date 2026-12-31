@@ -5,7 +5,7 @@ import { BriefQr } from "@/components/brief/brief-qr";
 import { BriefPrintButton } from "@/components/brief/brief-print-button";
 import { MODEL_LIST } from "@/lib/models";
 
-const BUILD_SHA = (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_GIT_SHA ?? "67ce86f").slice(0, 7);
+const BUILD_SHA = (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_GIT_SHA ?? "v3.2.0").slice(0, 7);
 
 export const metadata: Metadata = {
   title: "Judge Technical Brief",

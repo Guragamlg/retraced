@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
 import Module from "node:module";
 import ts from "typescript";
 import { webcrypto } from "node:crypto";
@@ -113,6 +114,24 @@ function luminance(hex) {
   const values = [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);
   const linear = values.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function verifyStandaloneDeck() {
+  const publicDeck = readFileSync(path.join(ROOT, "public/retraced-deck.html"), "utf8");
+  const archiveDeck = readFileSync(path.join(ROOT, "retraced-deck.html"), "utf8");
+  assert.equal(publicDeck, archiveDeck, "standalone deck copies must be byte-identical");
+  assert.match(publicDeck, /Retraced v3\.2 · Build v3\.2\.0/);
+  assert.equal([...publicDeck.matchAll(/<section class="slide(?: active)?"/g)].length, 12);
+  assert.match(publicDeck, /function deckClahe\(input\)/);
+  assert.match(publicDeck, /function histogram64\(canvas\)/);
+  assert.match(publicDeck, /id="simHistogram"/);
+  assert.match(publicDeck, /id="ftirContact"/);
+  assert.match(publicDeck, /retraced-deck-sound/);
+  assert.match(publicDeck, /Sound off/);
+  const inlineScripts = [...publicDeck.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+  assert.ok(inlineScripts.length > 0, "standalone deck must include its offline interaction code");
+  for (const [, source] of inlineScripts) new Script(source, { filename: "retraced-deck.inline.js" });
+  console.log("PASS standalone deck: synchronized offline copies, v3.2 build stamp, 12 slides, optical contact, computed histogram, optional sound, inline JavaScript syntax");
 }
 
 function verifyThemeContrast() {
@@ -324,6 +343,7 @@ async function verifyRoutesAndAssets() {
   }
 }
 
+verifyStandaloneDeck();
 verifyThemeContrast();
 verifyMinutiae();
 verifyHistogram();
