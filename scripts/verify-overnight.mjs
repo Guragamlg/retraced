@@ -261,7 +261,7 @@ async function verifyRoutesAndAssets() {
       const body = await response.text();
       assert.ok(body.length > 300, `${route} should have a rendered document`);
       if (route === "/brief") assert.match(body, /Judge Technical Brief|Judge brief/);
-      if (route === "/lab") { assert.match(body, /Forensic Lab/); assert.match(body, /Multi-hazard arena/); assert.doesNotMatch(body, /getUserMedia/); }
+      if (route === "/lab") { assert.match(body, /Forensic Lab/); assert.match(body, /Multi-hazard arena/); assert.match(body, /Crossing-number candidates/); assert.doesNotMatch(body, /getUserMedia/); }
       if (route === "/security") { assert.match(body, /Threat model and limits/); assert.match(body, /Try tampering with the seal/); }
       if (route.startsWith("/studio")) assert.match(body, /Clean enroll, damaged test, blind reveal/, "mode query must render the guided test in initial HTML");
       if (route === "/deck") assert.match(body, /id="slide-12"/);

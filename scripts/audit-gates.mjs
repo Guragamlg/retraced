@@ -108,6 +108,7 @@ assert.ok(homepage.includes("InteractiveHero") && homepage.includes("ExclusionSi
 assert.ok(forensicLab.includes("applyCLAHE") && forensicLab.includes("describeRidgePattern") && forensicLab.includes("compareDescriptors"));
 assert.doesNotMatch(forensicLab, /getUserMedia|mediaDevices/);
 assert.ok(forensicLab.includes("Multi-hazard arena") && forensicLab.includes("Open image"));
+assert.ok(forensicLab.includes("extractCandidateMinutiae") && forensicLab.includes("Crossing-number candidates"));
 assert.ok(securityCenter.includes("crypto.subtle.encrypt") && securityCenter.includes("tamperRejected") && securityCenter.includes("wrongKeyRejected"));
 assert.ok(securityCenter.includes("Threat model and limits") && securityCenter.includes("strict row-level security"));
 assert.ok(footer.includes("Retraced v3.0") && footer.includes("NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA"));
