@@ -6,7 +6,8 @@
 - **Phase 2:** added deterministic pore and incipient-ridge marks to the procedural SVG preview, damage transforms for ink, dry fissures, moisture, scar displacement, and partial contact, plus a shared actual-pixel 64-bin histogram and 3x loupe in Studio and Lab. Verification on a low-contrast synthetic print measured 5th to 95th percentile spread from 28 to 76 after CLAHE. The geometry remains a synthetic preview, not labeled Level 3 biometric ground truth. Typecheck, gates, overnight tests, and whitespace checks pass.
 - **Phase 3:** generated a static 128 by 128 monochrome grain texture offscreen, added low-opacity theme material overlays and print texture, built recessed state LEDs and detented range controls, and added optional muted-by-default Web Audio tones with storage preference and supported vibration. Scan, match/reject, and security exercise events are wired. Commit `7dbe6d1`.
 - **Phase 4:** standardized optical easing and damped spring constants, added a desktop-only active section rail, disabled hero parallax for touch and reduced-motion users, added modal aperture transitions, and animated measured local benchmark readouts with tabular digits. Typecheck, audit gates, and diff checks pass.
-- **Phases 5–6:** pending.
+- **Phase 5:** synchronized the root and public standalone deck copies, added synthetic contact-pressure response on the sapphire reader surface, a locally computed 64-bin raw/CLAHE histogram with measured contrast statistics, and persisted optional muted-by-default deck tones. Updated the printable `/brief` archive to v3.2 with a histogram reference. Deck inline JavaScript syntax check passed; typecheck, audit gates, overnight verification, and diff checks pass.
+- **Phase 6:** pending.
 
 ## v3.1 restoration record
 

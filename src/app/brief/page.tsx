@@ -34,7 +34,7 @@ export default function BriefPage() {
       <article className="brief-sheet overflow-hidden rounded-2xl border border-line bg-surface p-4 text-ink shadow-[0_18px_60px_rgba(0,0,0,0.12)] sm:p-6">
         <header className="flex items-center justify-between gap-4 border-b border-line pb-3">
           <div className="flex items-center gap-3"><GmsMark size={42} priority /><div><p className="font-mono text-[8px] uppercase tracking-[0.16em] text-ink-faint">GEMS Millennium School, Sharjah</p><h1 className="mt-0.5 font-display text-[24px] font-semibold tracking-[-0.04em]">Retraced <span className="text-scan">/ Edge Biometrics Lab</span></h1></div></div>
-          <div className="text-right font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint"><p>Retraced v3.1 · Build {BUILD_SHA}</p><p className="mt-1">GEMS Millennium School</p></div>
+          <div className="text-right font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint"><p>Retraced v3.2 · Build {BUILD_SHA}</p><p className="mt-1">GEMS Millennium School</p></div>
         </header>
 
         <section className="mt-3 grid gap-3 sm:grid-cols-[1.1fr_0.9fr]">
@@ -42,10 +42,11 @@ export default function BriefPage() {
           <ArchitectureDiagram />
         </section>
 
-        <section className="mt-3 grid gap-2 sm:grid-cols-3" aria-label="System properties">
+        <section className="mt-3 grid gap-2 sm:grid-cols-4" aria-label="System properties">
           <Spec title="Local processing" value="CLAHE + ONNX Runtime Web" note="NHWC float32 input, grayscale replicated, divided by 255." />
           <Spec title="Encrypted vault" value="AES-256-GCM" note="Fresh random 96-bit IV per payload. Key held in browser IndexedDB." />
           <Spec title="Capture" value="Reader, bridge or file" note="WebHID, loopback folder bridge, clipboard, upload and built-in samples." />
+          <Spec title="Optical inspection" value="Computed 64-bin histogram" note="Measured raw and CLAHE contrast spread from the rendered preview buffer." />
         </section>
 
         <section className="mt-3 rounded-xl border border-line bg-canvas-deep/30 p-3" aria-labelledby="brief-models">
