@@ -13,7 +13,7 @@
 - **Base:** `adad6f0900c4463f8be0fd08484e6fc24488ab6d`
 - **Pull request:** [#3, Retraced v3.0 flagship redesign](https://github.com/Guragamlg/retraced/pull/3)
 - **Vercel preview:** [retraced-git-arena-446fadae-retraced-mentalist10.vercel.app](https://retraced-git-arena-446fadae-retraced-mentalist10.vercel.app)
-- **Preview state:** the Vercel preview for v3.1 commit `67ce86fa459715b5fa7e49662b9d24002656a319` was BUILDING at the last check. Recheck the follow-up stamp deployment before delivery.
+- **Preview state:** Vercel reports the preview for `8612398df8a0c0e22d891e67a61b8741848bde08` as BUILDING (deployment `dpl_4q4AhoNPo9t4LDqErjr7bD8o72vv`) at the last check. Its log showed clone completion but no build completion. The previous code-bearing v3.1 commit `67ce86fa459715b5fa7e49662b9d24002656a319` was READY. No production promotion or merge was performed.
 - **Production:** no production promotion or merge was performed. The PR is open. The URL above is the branch preview, not a production claim.
 
 ## v3.1 phase progress
@@ -94,6 +94,7 @@ All commits below are on `arena/446fadae-retraced` and pushed to the remote bran
 | v3.1 phase 4 | `7a085dc` | Record Studio and dashboard baseline reconciliation |
 | v3.1 phase 5 | `30cb54f` | Add reduced-motion-safe route transitions and audit constraints |
 | v3.1 phase 6 | `67ce86f` | Sync deck and brief, stamp v3.1, and complete verification |
+| v3.1 build stamp | `8612398` | Set build stamp to the v3.1 release revision |
 
 ## Remaining review items
 
