@@ -20,7 +20,8 @@
 
 - **Phase 1 partial:** exact baseline CSS restoration and spring active-nav indicator landed in `817abe2`. This does not finish Phase 1: homepage story restoration is being handled in Phase 2, and the six original nav links plus Cmd+K behavior still require verification against the acceptance list.
 - **Phase 2 in progress:** restored the baseline home page's `HeroStory`, `HeroProgressNote`, original pipeline section and section order; retained the v3 exclusion, interactive pipeline, benchmark, threshold explorer, and other additions. Added a local CLAHE comparison inset and kept the tour available from the restored story. Typecheck, audit gates, and diff check pass on this working tree. No production build or browser visual check has yet been run for v3.1.
-- **Phases 3–6:** pending.
+- **Phase 3:** reskinned the Lab and Security page headers with the shared optical-reticle treatment and palette panel, while preserving local-only image tools, the Web Crypto exercise, and threat model. Updated procedural validation to require both minutiae classes; current six deterministic geometries produce 19 endings and 29 bifurcations. Typecheck, audit gates, and whitespace check pass.
+- **Phases 4–6:** pending.
 
 ## Historical v3.0 phase record
 
@@ -67,6 +68,9 @@ All commits below are on `arena/446fadae-retraced` and pushed to the remote bran
 | 5 | `b645686ea00260ab2ef66569f2d3fc72515e44d6` | Align presentation and judge brief with v3 |
 | 6 | `062e08ce62f39cdd0b06b573d3561df291eca728` | Expand overnight biometric and bridge checks |
 | 3 follow-up | `05b8df5dd873818e1477a5fd6d5c5734b97c6812` | Add local minutiae candidate inspection |
+| v3.1 phase 1 | `817abe2` | Restore pre-v3 optical visual foundation (partial) |
+| v3.1 phase 2 | `543471e` | Restore baseline homepage story and integrate v3 features |
+| v3.1 phase 3 | pending | Lab/security/palette reskin and minutiae fixture validation |
 
 ## Remaining review items
 

@@ -78,6 +78,8 @@ function verifyMinutiae() {
   assert.ok(cases.every((entry) => entry.ridges.length > 0), "procedural prints need ridge paths");
   assert.ok(points.length > 0, "procedural prints need minutiae");
   const kindCounts = { ending: points.filter((point) => point.kind === "ending").length, bifurcation: points.filter((point) => point.kind === "bifurcation").length };
+  assert.ok(kindCounts.ending > 0, "procedural fixtures must contain ridge endings");
+  assert.ok(kindCounts.bifurcation > 0, "procedural fixtures must contain bifurcations");
   for (const point of points) {
     assert.ok(point.kind === "ending" || point.kind === "bifurcation", "minutia kind must be a supported class");
     assert.ok(point.x >= 0 && point.x <= PRINT_WIDTH && point.y >= 0 && point.y <= PRINT_HEIGHT, "minutia must sit within print bounds");

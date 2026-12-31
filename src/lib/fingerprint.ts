@@ -413,7 +413,10 @@ export function buildFingerprint(options: PrintOptions = {}): FingerprintGeometr
       }
     }
 
-    if (partner >= 0) {
+    // Preserve a representative share of unpaired terminals as endings. A
+    // deterministic subset of close neighboring terminals is paired as a
+    // split, keeping both supported classes visible in the procedural demo.
+    if (partner >= 0 && i % 3 === 0) {
       claimed.add(i);
       claimed.add(partner);
       const b = endpoints[partner];

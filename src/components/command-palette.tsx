@@ -94,7 +94,7 @@ export function CommandPalette({ triggerClassName = "" }: { triggerClassName?: s
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[120] bg-canvas/78" />
-          <Dialog.Content className="fixed left-1/2 top-[12vh] z-[121] w-[min(92vw,42rem)] -translate-x-1/2 overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[0_32px_120px_rgba(0,0,0,0.55)] focus:outline-none">
+          <Dialog.Content className="optical-reticle fixed left-1/2 top-[12vh] z-[121] w-[min(92vw,42rem)] -translate-x-1/2 overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[0_32px_120px_rgba(0,0,0,0.55)] focus:outline-none">
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="h-4 w-4 shrink-0 text-scan" aria-hidden="true" />
               <Dialog.Title className="sr-only">Retraced command palette</Dialog.Title>
