@@ -43,6 +43,7 @@ function awaitlessRead(filename) {
 const { sealJson, openJson, fromBase64 } = requireTs("src/lib/vault/crypto.ts");
 const { identifyInVault, preparePrint } = requireTs("src/lib/vault/templates.ts");
 const { describeRidgePattern } = requireTs("src/lib/vault/descriptor.ts");
+const { buildFingerprint, getFingerprint, PRINT_WIDTH, PRINT_HEIGHT } = requireTs("src/lib/fingerprint.ts");
 
 function requireTs(relativePath) {
   const require = Module.createRequire(import.meta.url);
@@ -69,6 +70,22 @@ const FIXTURES = [
   { baseAngle: 1.1, yBend: 0.19, phase: 3.1, xBend: 0.18, spacing: 7 },
   { baseAngle: 1.48, yBend: 0.11, phase: 5.2, xBend: 0.14, spacing: 9 },
 ];
+
+function verifyMinutiae() {
+  const geometry = getFingerprint();
+  const cases = [geometry, ...[1, 2, 3, 4, 5].map((seed) => buildFingerprint({ seed, quality: 0.9, wear: 0.1 }))];
+  const points = cases.flatMap((entry) => entry.minutiae);
+  assert.ok(cases.every((entry) => entry.ridges.length > 0), "procedural prints need ridge paths");
+  assert.ok(points.length > 0, "procedural prints need minutiae");
+  const kindCounts = { ending: points.filter((point) => point.kind === "ending").length, bifurcation: points.filter((point) => point.kind === "bifurcation").length };
+  for (const point of points) {
+    assert.ok(point.kind === "ending" || point.kind === "bifurcation", "minutia kind must be a supported class");
+    assert.ok(point.x >= 0 && point.x <= PRINT_WIDTH && point.y >= 0 && point.y <= PRINT_HEIGHT, "minutia must sit within print bounds");
+    assert.ok(Number.isFinite(point.angle), "minutia angle must be finite");
+    assert.ok(Number.isInteger(point.ridgeIndex) && point.ridgeIndex >= 0 && point.ridgeIndex < geometry.ridges.length, "minutia ridge reference must resolve");
+  }
+  console.log(`PASS minutiae: ${points.length} points across six procedural seeds resolve within ${PRINT_WIDTH} × ${PRINT_HEIGHT} bounds (ending ${kindCounts.ending}, bifurcation ${kindCounts.bifurcation})`);
+}
 
 function luminance(hex) {
   const values = [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255);
@@ -205,6 +222,12 @@ async function verifyScannerBridge() {
     const preflight = await fetch(url, { method: "OPTIONS", headers: { Origin: ORIGIN, "Access-Control-Request-Private-Network": "true" } });
     assert.equal(preflight.status, 204);
     assert.equal(preflight.headers.get("access-control-allow-private-network"), "true");
+    const wrongMethod = await fetch(url, { method: "POST", headers: { Origin: ORIGIN } });
+    assert.equal(wrongMethod.status, 404, "bridge must not accept writes");
+    const wrongPath = await fetch(`${url}?file=../../private.png`, { headers: { Origin: ORIGIN } });
+    assert.equal(wrongPath.status, 404, "bridge must not accept caller-selected file paths");
+    const noOrigin = await fetch(url);
+    assert.equal(noOrigin.status, 200, "local command-line clients may read the latest fixture");
     console.log("PASS scanner bridge: loopback read, allowed origin/PNA, correct fixture bytes, untrusted origin denied");
   } catch (error) {
     if (child.exitCode !== null) throw new Error(`${error.message}\nBridge log:\n${logs}`);
@@ -238,6 +261,8 @@ async function verifyRoutesAndAssets() {
       const body = await response.text();
       assert.ok(body.length > 300, `${route} should have a rendered document`);
       if (route === "/brief") assert.match(body, /Judge Technical Brief|Judge brief/);
+      if (route === "/lab") { assert.match(body, /Forensic Lab/); assert.match(body, /Multi-hazard arena/); assert.doesNotMatch(body, /getUserMedia/); }
+      if (route === "/security") { assert.match(body, /Threat model and limits/); assert.match(body, /Try tampering with the seal/); }
       if (route.startsWith("/studio")) assert.match(body, /Clean enroll, damaged test, blind reveal/, "mode query must render the guided test in initial HTML");
       if (route === "/deck") assert.match(body, /id="slide-12"/);
     }
@@ -278,6 +303,7 @@ async function verifyRoutesAndAssets() {
 }
 
 verifyThemeContrast();
+verifyMinutiae();
 await verifyCrypto();
 await verifyMatcher();
 await verifyScannerBridge();

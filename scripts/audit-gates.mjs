@@ -112,6 +112,11 @@ assert.ok(securityCenter.includes("crypto.subtle.encrypt") && securityCenter.inc
 assert.ok(securityCenter.includes("Threat model and limits") && securityCenter.includes("strict row-level security"));
 assert.ok(footer.includes("Retraced v3.0") && footer.includes("NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA"));
 assert.ok(tenFinger.includes("Left thumb") && tenFinger.includes("Right little") && tenFinger.includes("sealJson"));
+assert.match(studioWorkspace, /Full Workbench/);
+assert.match(studioWorkspace, /Share QR/);
+assert.match(studioWorkspace, /QualityRadar/);
+assert.doesNotMatch(studioWorkspace, /getUserMedia|mediaDevices/);
+assert.match(overnight, /verifyMinutiae/);
 assert.ok(qualityRadar.includes("<svg") && qualityRadar.includes("not a match confidence score"));
 assert.ok(dashboard.includes("/vault") && dashboard.includes("LocalCpuBenchmark") && dashboard.includes("Search subject, label or status"));
 assert.match(benchmark, /applyCLAHE\(sample\.gray/);
