@@ -100,11 +100,23 @@ export function LocalCpuBenchmark({ compact = false }: { compact?: boolean }) {
     }
   }
 
+  React.useEffect(() => {
+    const trigger = () => { void run(); };
+    window.addEventListener("retraced:run-benchmark", trigger);
+    try {
+      if (window.sessionStorage.getItem("retraced-benchmark-pending") === "1") {
+        window.sessionStorage.removeItem("retraced-benchmark-pending");
+        trigger();
+      }
+    } catch { /* The visible button remains available. */ }
+    return () => window.removeEventListener("retraced:run-benchmark", trigger);
+  }, [running, simple]);
+
   return (
-    <section className={cn("card-surface top-light", compact ? "p-3" : "mt-4 p-4 sm:p-5")} aria-labelledby="local-benchmark-title">
+    <section id="local-cpu-benchmark" className={cn("card-surface top-light scroll-mt-24", compact ? "p-3" : "mt-4 p-4 sm:p-5")} aria-labelledby="local-benchmark-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><p className="mono-label flex items-center gap-1.5"><Cpu className="h-3 w-3 text-scan" />{simple ? "This device" : "Local CPU benchmark"}</p><h2 id="local-benchmark-title" className="mt-1 font-display text-[17px] font-medium text-ink">{simple ? "Run the local pipeline" : "Test your device"}</h2><p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-ink-muted">{simple ? "Five local runs measure image cleanup, ridge tiles and real encryption. A saved model may add a WASM inference check." : "Five passes time client-side CLAHE, ridge orientation extraction and real AES-256-GCM round trips. A cached ONNX model adds a measured WASM inference run."}</p></div>
-        <button type="button" onClick={() => void run()} disabled={running} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-scan/45 bg-scan/10 px-4 font-mono text-[9px] uppercase tracking-[0.1em] text-scan transition-colors hover:bg-scan/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan"><Play className="h-3.5 w-3.5" />{running ? simple ? "Running" : "Running local passes" : simple ? "Run test" : "Run Local CPU Benchmark"}</button>
+        <button id="run-local-cpu-benchmark" type="button" onClick={() => void run()} disabled={running} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-scan/45 bg-scan/10 px-4 font-mono text-[9px] uppercase tracking-[0.1em] text-scan transition-colors hover:bg-scan/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan"><Play className="h-3.5 w-3.5" />{running ? simple ? "Running" : "Running local passes" : simple ? "Run test" : "Run Local CPU Benchmark"}</button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] text-ink-faint" aria-live="polite"><span className="inline-flex items-center gap-1.5 text-good"><ShieldCheck className="h-3 w-3" />Verified Local Execution</span><span>0 Cloud GPU calls</span>{phase ? <span className="text-scan">{phase}</span> : null}</div>
       {error ? <p className="mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2 font-mono text-[10px] text-warn" role="alert">{error}</p> : null}

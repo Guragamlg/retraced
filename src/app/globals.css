@@ -1372,3 +1372,11 @@ a {
     border: 1px solid #999999 !important;
   }
 }
+
+.tour-target {
+  position: relative;
+  z-index: 71;
+  outline: 2px solid var(--scan);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--scan) 13%, transparent);
+}

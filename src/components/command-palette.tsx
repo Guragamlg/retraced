@@ -54,11 +54,24 @@ export function CommandPalette({ triggerClassName = "" }: { triggerClassName?: s
     ...THEMES.map((theme) => ({ label: `Theme: ${theme.label}`, hint: "Switch visual theme", icon: MonitorCog, action: () => setTheme(theme.id) })),
     { label: simple ? "Use standard language" : "Use Simple Language", hint: "Switch reading level", icon: simple ? Sun : Moon, action: toggleSimple },
     { label: "Run Local CPU Benchmark", hint: "Measure this browser device", icon: Activity, action: () => {
-      window.dispatchEvent(new CustomEvent("retraced:run-benchmark"));
-      document.getElementById("local-cpu-benchmark")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const target = document.getElementById("local-cpu-benchmark");
+      if (target) {
+        window.dispatchEvent(new CustomEvent("retraced:run-benchmark"));
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        try { window.sessionStorage.setItem("retraced-benchmark-pending", "1"); } catch { /* The benchmark remains available after navigation. */ }
+        router.push("/");
+      }
     } },
-    { label: "Take 60s Tour", hint: "Start the guided overview", icon: Command, action: () => window.dispatchEvent(new CustomEvent("retraced:start-tour")) },
-  ], [setTheme, simple, toggleSimple]);
+    { label: "Take 60s Tour", hint: "Start the guided overview", icon: Command, action: () => {
+      if (window.location.pathname !== "/") {
+        try { window.sessionStorage.setItem("retraced-tour-pending", "1"); } catch { /* Tour remains available from the home page. */ }
+        router.push("/");
+      } else {
+        window.dispatchEvent(new CustomEvent("retraced:start-tour"));
+      }
+    } },
+  ], [setTheme, simple, toggleSimple, router]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filtered = normalizedQuery
