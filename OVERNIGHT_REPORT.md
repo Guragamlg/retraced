@@ -19,11 +19,11 @@
 ## v3.1 phase progress
 
 - **Phase 1:** exact baseline CSS restoration and spring active-nav indicator landed in `817abe2`; the restored homepage story and layout completed the remaining baseline visual foundation in Phase 2. The header retains six route links, the Live Judge Test CTA, Cmd/Ctrl+K palette, and one shared spring active indicator.
-- **Phase 2:** restored the baseline home page's `HeroStory`, `HeroProgressNote`, original pipeline section and section order; retained the v3 exclusion, interactive pipeline, benchmark, threshold explorer, and other additions. Added a local CLAHE comparison inset and kept the tour available from the restored story. Typecheck, audit gates, and diff check passed for the phase. No production build or browser visual check has yet been run for v3.1.
+- **Phase 2:** restored the baseline home page's `HeroStory`, `HeroProgressNote`, original pipeline section and section order; retained the v3 exclusion, interactive pipeline, benchmark, threshold explorer, and other additions. Added a local CLAHE comparison inset, tour, and proximity-based document scroll snapping with normal stop behavior so tall content does not create mandatory mobile stops. Typecheck, audit gates, build, overnight verification, and deck parity pass on the final v3.1 tree. Browser visual checks remain unrun.
 - **Phase 3:** reskinned the Lab and Security page headers with the shared optical-reticle treatment and palette panel, while preserving local-only image tools, the Web Crypto exercise, and threat model. Updated procedural validation to require both minutiae classes; current six deterministic geometries produce 19 endings and 29 bifurcations. Typecheck, audit gates, and whitespace check pass.
 - **Phase 4:** baseline comparison shows Studio's original scanner workflow is unchanged; v3 additions are additive `TenFingerEnrollment`, `QualityRadar`, and Share QR. Dashboard's existing workbench is retained with the additive encrypted-vault entry. Existing gates assert scanner camera APIs are absent from Studio and Lab and verify the new workbench/vault capabilities. Typecheck, gates, and diff checks pass.
-- **Phase 5:** added pathname-keyed route transitions using opacity and transform only, with reduced-motion handling. The audit retains checks for four theme tokens, mobile backdrop-filter removal, copy policy, and the Simple Language auth copy. Typecheck, audit gates, and diff checks pass. Interactive browser verification of every theme/language combination remains pending.
-- **Phase 6:** pending.
+- **Phase 5:** added pathname-keyed route transitions using opacity and transform only, with reduced-motion handling. The audit retains checks for four theme tokens, mobile backdrop-filter removal, copy policy, and the Simple Language auth copy. Interactive browser verification of every theme/language combination remains pending.
+- **Phase 6:** synchronized both standalone deck copies, retained the offline slides and requested controls, updated the footer, brief, and deck to v3.1 build stamps, and completed the one-page print brief. Production build and all overnight checks pass. The Vercel deployment state will be recorded after this branch push.
 
 ## Historical v3.0 phase record
 
@@ -35,9 +35,24 @@
 6. **Audit and verification:** expanded source gates and the overnight runner for the new routes, camera prohibition in Studio and Lab, deck controls, AES-GCM tamper and wrong-key rejection, matcher cases, procedural minutiae geometry, scanner bridge origins/method/path checks, and model/runtime assets.
 7. **Editorial and final pass:** checked the application and both deck files against the banned-word and dash rules through `audit:gates`. Typecheck, audit, production build, overnight verification, and whitespace checks pass. No browser automation environment was available, so visual and interactive browser cycles remain unrun.
 
+## v3.1 verification results
+
+- `npx tsc --noEmit`: passed.
+- `npm run audit:gates`: passed, including baseline homepage wiring, scroll-snap safety, privacy/camera policy, copy restrictions, deck parity, and route assertions.
+- `git diff --check`: passed.
+- `npm run build`: passed. Next.js generated 13 app routes and copied 26 ONNX Runtime Web files into the versioned public runtime path.
+- `npm run verify:overnight`: passed.
+  - Four theme token pairs passed the sampled 4.5:1 contrast check; lowest sampled ratio 4.64:1.
+  - Six deterministic geometry fixtures yielded 19 endings and 29 bifurcations, with in-bounds points and finite angles.
+  - AES-256-GCM round trip, distinct 96-bit IVs, tamper rejection, and wrong-key rejection passed.
+  - The project matcher recognized three synthetic enrolled subjects and rejected a synthetic stranger.
+  - Scanner bridge origin, private-network preflight, fixture byte, denial, and local-read checks passed.
+  - Ten HTTP routes plus manifest, sample image, ONNX WASM, and same-origin auth redirect checks passed.
+- Both standalone deck copies are byte-identical. No browser visual/interaction check, physical reader capture, iPadOS test, or dynamic network-egress review was run.
+
 ## Historical v3.0 verification record
 
-The results below describe the earlier v3.0 snapshot only; they are not the v3.1 verification. In particular, the v3.0 minutiae fixture note reported 0 endings and is superseded by the v3.1 fixture change recorded above. The v3.1 results will be added after the production build and full verification.
+The results below describe the earlier v3.0 snapshot only; they are not the v3.1 verification. In particular, the v3.0 minutiae fixture note reported 0 endings and is superseded by the v3.1 fixture change recorded above.
 
 
 - `npx tsc --noEmit`: passed.
@@ -77,7 +92,8 @@ All commits below are on `arena/446fadae-retraced` and pushed to the remote bran
 | v3.1 phase 2 | `543471e` | Restore baseline homepage story and integrate v3 features |
 | v3.1 phase 3 | `450331a` | Lab/security/palette reskin and minutiae fixture validation |
 | v3.1 phase 4 | `7a085dc` | Record Studio and dashboard baseline reconciliation |
-| v3.1 phase 5 | pending | Add reduced-motion-safe route transitions and audit constraints |
+| v3.1 phase 5 | `30cb54f` | Add reduced-motion-safe route transitions and audit constraints |
+| v3.1 phase 6 | pending | Sync deck and brief, stamp v3.1, and complete verification |
 
 ## Remaining review items
 

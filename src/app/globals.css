@@ -261,6 +261,16 @@ html {
   scroll-behavior: smooth;
 }
 
+html:has(.homepage-scroll) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 4rem;
+}
+
+.homepage-scroll > section {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
+
 body {
   min-height: 100dvh;
   background-color: var(--canvas);

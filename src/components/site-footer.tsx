@@ -123,7 +123,7 @@ export function SiteFooter() {
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted">UN SDG 10 · Access</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">Retraced v3.0 · Build {BUILD_SHA}</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">Retraced v3.1 · Build {BUILD_SHA}</span>
             <span className="inline-flex items-center gap-1.5">
               <Globe2 className="h-3.5 w-3.5" />
               Four-mode accessible theme

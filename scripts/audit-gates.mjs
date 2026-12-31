@@ -45,7 +45,7 @@ function walkUiSource(directory) {
 }
 
 assert.equal(deck, deckCopy, "public and root deck copies must stay synchronized");
-for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test", "V3.0 / GEMS", "href=\"/lab\"", "href=\"/security\"", "href=\"/brief\"", "k==='c'", "k==='l'", "k==='p'", "k==='n'", "getUserMedia", "audioLoop()"]) {
+for (const required of ['id="slide-12"', 'data-theme="paper"', 'data-theme="contrast"', 'data-theme="low"', "PRESENTER_NOTES", "EXPERT_REVIEW_CONFIG", "sealSample", "revealSample", "function setStageOpen(open)", "aria-controls=\"stagePanel\"", "playsinline", "Launch Guided Live Test", "Retraced v3.1 · Build 30cb54f", "href=\"/lab\"", "href=\"/security\"", "href=\"/brief\"", "k==='c'", "k==='l'", "k==='p'", "k==='n'", "getUserMedia", "audioLoop()"]) {
   assert.ok(deck.includes(required), `deck is missing ${required}`);
 }
 assert.equal([...deck.matchAll(/<section class="slide(?: active)?"/g)].length, 12, "deck must retain twelve slides");
@@ -108,13 +108,16 @@ assert.ok(header.includes("layoutId=\"primary-nav-active\"") && header.includes(
 assert.ok(routeMotion.includes("AnimatePresence") && routeMotion.includes("useReducedMotion") && routeMotion.includes("opacity") && routeMotion.includes("y:"), "route motion must use GPU-safe properties and honor reduced motion");
 assert.ok(commandPalette.includes("retraced:run-benchmark") && commandPalette.includes("retraced:start-tour"));
 assert.ok(homepage.includes("HeroStory") && homepage.includes("ExclusionSimulator") && homepage.includes("OriginalPipelineStrip") && homepage.includes("InteractivePipelineStrip"));
+assert.match(globals, /html:has\(\.homepage-scroll\)\s*\{[^}]*scroll-snap-type:\s*y proximity/);
+assert.match(globals, /\.homepage-scroll > section\s*\{[^}]*scroll-snap-stop:\s*normal/);
 assert.ok(forensicLab.includes("applyCLAHE") && forensicLab.includes("describeRidgePattern") && forensicLab.includes("compareDescriptors"));
 assert.doesNotMatch(forensicLab, /getUserMedia|mediaDevices/);
 assert.ok(forensicLab.includes("Multi-hazard arena") && forensicLab.includes("Open image"));
 assert.ok(forensicLab.includes("extractCandidateMinutiae") && forensicLab.includes("Crossing-number candidates"));
 assert.ok(securityCenter.includes("crypto.subtle.encrypt") && securityCenter.includes("tamperRejected") && securityCenter.includes("wrongKeyRejected"));
 assert.ok(securityCenter.includes("Threat model and limits") && securityCenter.includes("strict row-level security"));
-assert.ok(footer.includes("Retraced v3.0") && footer.includes("NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA"));
+assert.ok(footer.includes("Retraced v3.1 · Build") && footer.includes("NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA"));
+assert.ok(brief.includes("Retraced v3.1 · Build") && brief.includes("NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA"));
 assert.ok(tenFinger.includes("Left thumb") && tenFinger.includes("Right little") && tenFinger.includes("sealJson"));
 assert.match(studioWorkspace, /Full Workbench/);
 assert.match(studioWorkspace, /Share QR/);
@@ -132,7 +135,7 @@ assert.match(benchmark, /No local cached session was available/);
 assert.match(brief, /@page\s*\{\s*size:\s*A4 portrait/);
 assert.match(brief, /AES-256-GCM/);
 assert.match(brief, /UN SDG 10/);
-assert.match(brief, /Retraced v3\.0/);
+assert.match(brief, /Retraced v3\.1 · Build/);
 for (const route of ["/lab", "/security", "/studio?mode=live-test", "/dashboard"]) assert.ok(brief.includes(route), `brief should link ${route}`);
 assert.ok(briefQr.includes("<svg") && briefQr.includes("<path"), "brief QR must be inline SVG");
 assert.ok(deck.includes("/studio?mode=live-test"), "deck needs guided Live Test links");

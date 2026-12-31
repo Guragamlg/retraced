@@ -5,6 +5,8 @@ import { BriefQr } from "@/components/brief/brief-qr";
 import { BriefPrintButton } from "@/components/brief/brief-print-button";
 import { MODEL_LIST } from "@/lib/models";
 
+const BUILD_SHA = (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_GIT_SHA ?? "local-dev").slice(0, 7);
+
 export const metadata: Metadata = {
   title: "Judge Technical Brief",
   description: "Printable technical and impact brief for the Retraced edge biometrics lab.",
@@ -32,7 +34,7 @@ export default function BriefPage() {
       <article className="brief-sheet overflow-hidden rounded-2xl border border-line bg-surface p-4 text-ink shadow-[0_18px_60px_rgba(0,0,0,0.12)] sm:p-6">
         <header className="flex items-center justify-between gap-4 border-b border-line pb-3">
           <div className="flex items-center gap-3"><GmsMark size={42} priority /><div><p className="font-mono text-[8px] uppercase tracking-[0.16em] text-ink-faint">GEMS Millennium School, Sharjah</p><h1 className="mt-0.5 font-display text-[24px] font-semibold tracking-[-0.04em]">Retraced <span className="text-scan">/ Edge Biometrics Lab</span></h1></div></div>
-          <div className="text-right font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint"><p>Retraced v3.0</p><p className="mt-1">January 7 mock</p><p className="mt-1">GEMS Millennium School</p></div>
+          <div className="text-right font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint"><p>Retraced v3.1 · Build {BUILD_SHA}</p><p className="mt-1">GEMS Millennium School</p></div>
         </header>
 
         <section className="mt-3 grid gap-3 sm:grid-cols-[1.1fr_0.9fr]">

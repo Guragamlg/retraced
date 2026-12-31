@@ -14,7 +14,7 @@ import {
 
 export default function HomePage() {
   return (
-    <>
+    <div className="homepage-scroll">
       <HeroStory />
       <HeroProgressNote />
       <ExclusionSimulator />
@@ -27,6 +27,6 @@ export default function HomePage() {
       <BenchmarkSection />
       <InstitutionalBand />
       <ConversionBand />
-    </>
+    </div>
   );
 }
