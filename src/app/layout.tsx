@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
+import { RouteMotion } from "@/components/motion/route-motion";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -80,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="relative z-10 flex min-h-dvh flex-col">
                 <SiteHeader />
                 <main id="main" className="flex-1">
-                  {children}
+                  <RouteMotion>{children}</RouteMotion>
                 </main>
                 <SiteFooter />
               </div>

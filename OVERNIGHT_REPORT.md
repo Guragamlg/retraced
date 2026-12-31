@@ -22,7 +22,8 @@
 - **Phase 2:** restored the baseline home page's `HeroStory`, `HeroProgressNote`, original pipeline section and section order; retained the v3 exclusion, interactive pipeline, benchmark, threshold explorer, and other additions. Added a local CLAHE comparison inset and kept the tour available from the restored story. Typecheck, audit gates, and diff check passed for the phase. No production build or browser visual check has yet been run for v3.1.
 - **Phase 3:** reskinned the Lab and Security page headers with the shared optical-reticle treatment and palette panel, while preserving local-only image tools, the Web Crypto exercise, and threat model. Updated procedural validation to require both minutiae classes; current six deterministic geometries produce 19 endings and 29 bifurcations. Typecheck, audit gates, and whitespace check pass.
 - **Phase 4:** baseline comparison shows Studio's original scanner workflow is unchanged; v3 additions are additive `TenFingerEnrollment`, `QualityRadar`, and Share QR. Dashboard's existing workbench is retained with the additive encrypted-vault entry. Existing gates assert scanner camera APIs are absent from Studio and Lab and verify the new workbench/vault capabilities. Typecheck, gates, and diff checks pass.
-- **Phases 5–6:** pending.
+- **Phase 5:** added pathname-keyed route transitions using opacity and transform only, with reduced-motion handling. The audit retains checks for four theme tokens, mobile backdrop-filter removal, copy policy, and the Simple Language auth copy. Typecheck, audit gates, and diff checks pass. Interactive browser verification of every theme/language combination remains pending.
+- **Phase 6:** pending.
 
 ## Historical v3.0 phase record
 
@@ -75,7 +76,8 @@ All commits below are on `arena/446fadae-retraced` and pushed to the remote bran
 | v3.1 phase 1 | `817abe2` | Restore pre-v3 optical visual foundation (partial) |
 | v3.1 phase 2 | `543471e` | Restore baseline homepage story and integrate v3 features |
 | v3.1 phase 3 | `450331a` | Lab/security/palette reskin and minutiae fixture validation |
-| v3.1 phase 4 | pending | Studio/dashboard baseline reconciliation record |
+| v3.1 phase 4 | `7a085dc` | Record Studio and dashboard baseline reconciliation |
+| v3.1 phase 5 | pending | Add reduced-motion-safe route transitions and audit constraints |
 
 ## Remaining review items
 
