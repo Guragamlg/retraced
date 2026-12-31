@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { BriefQr } from "@/components/brief/brief-qr";
 import { TenFingerEnrollment } from "@/components/studio/ten-finger-enrollment";
 import { QualityRadar } from "@/components/studio/quality-radar";
+import { OpticalInspection } from "@/components/optical-inspection";
 
 /**
  * The scanner, in three stages rather than three columns.
@@ -372,6 +373,7 @@ export function StudioWorkspace({ initialLiveTestMode = false }: { initialLiveTe
       </div>
 
       <OcclusionSurvivalCurve print={scanner.cropped} />
+      <div className="mt-4"><OpticalInspection raw={scanner.cropped} enhanced={scanner.enhanced} /></div>
 
       <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/30 p-3">
         <div><p className="mono-label">{simple ? "Image views" : "Optical X-Ray"}</p><p className="mt-1 text-[11px] text-ink-muted">{simple ? "Inspect the real print and its ridge tiles." : "Inspect the real CLAHE output, structure tensor directions and local tile quality."}</p></div>

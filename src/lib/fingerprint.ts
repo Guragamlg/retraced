@@ -32,9 +32,13 @@ export type Minutia = {
   ridgeIndex: number;
 };
 
+export type Level3Pore = { x: number; y: number; radius: number; opacity: number };
+
 export type FingerprintGeometry = {
   ridges: Ridge[];
   minutiae: Minutia[];
+  pores: Level3Pore[];
+  incipientRidges: string[];
   /** Fingertip outline, used to clip and to draw the capture frame. */
   outline: string;
   core: { x: number; y: number };
@@ -454,10 +458,36 @@ export function buildFingerprint(options: PrintOptions = {}): FingerprintGeometr
   }
 
   const outline = "M256 34 C338 34 404 96 404 196 C404 300 366 400 306 486 C288 512 274 542 262 574 C250 542 236 512 218 486 C158 400 108 300 108 196 C108 96 174 34 256 34 Z";
+  const pores: Level3Pore[] = [];
+  for (let ridgeIndex = 0; ridgeIndex < ridges.length && pores.length < 180; ridgeIndex += 1) {
+    const ridge = ridges[ridgeIndex];
+    if (!ridge) continue;
+    for (let pointIndex = 4; pointIndex < ridge.points.length - 3 && pores.length < 180; pointIndex += 5) {
+      const point = ridge.points[pointIndex];
+      if (!point) continue;
+      const [x, y] = point;
+      if (x < 105 || x > 408 || y < 80 || y > 540 || noiseC(x * 0.035, y * 0.035) < 0.69) continue;
+      pores.push({ x, y, radius: 0.46 + noiseA(x * 0.08, y * 0.08) * 0.5, opacity: 0.28 + noiseB(x * 0.05, y * 0.05) * 0.38 });
+    }
+  }
+  const incipientRidges = ridges.filter((_, index) => index % 11 === 3).map((ridge) => {
+    const points = ridge.points.filter((_, index) => index % 8 === 0).slice(1, 6);
+    if (points.length < 3) return "";
+    return points.map(([x, y], index) => {
+      const before = points[Math.max(0, index - 1)] ?? [x, y];
+      const after = points[Math.min(points.length - 1, index + 1)] ?? [x, y];
+      const dx = after[0] - before[0]; const dy = after[1] - before[1];
+      const length = Math.hypot(dx, dy) || 1;
+      const ox = (-dy / length) * 2.5; const oy = (dx / length) * 2.5;
+      return `${index === 0 ? "M" : "L"}${(x + ox).toFixed(1)} ${(y + oy).toFixed(1)}`;
+    }).join(" ");
+  }).filter(Boolean);
 
   return {
     ridges,
     minutiae: chosen,
+    pores,
+    incipientRidges,
     outline,
     core,
     delta,

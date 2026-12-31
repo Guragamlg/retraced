@@ -44,6 +44,8 @@ const { sealJson, openJson, fromBase64 } = requireTs("src/lib/vault/crypto.ts");
 const { identifyInVault, preparePrint } = requireTs("src/lib/vault/templates.ts");
 const { describeRidgePattern } = requireTs("src/lib/vault/descriptor.ts");
 const { buildFingerprint, getFingerprint, PRINT_WIDTH, PRINT_HEIGHT } = requireTs("src/lib/fingerprint.ts");
+const { applyCLAHE } = requireTs("src/lib/imaging.ts");
+const { grayHistogram } = requireTs("src/lib/histogram.ts");
 
 function requireTs(relativePath) {
   const require = Module.createRequire(import.meta.url);
@@ -75,7 +77,10 @@ function verifyMinutiae() {
   const geometry = getFingerprint();
   const cases = [geometry, ...[1, 2, 3, 4, 5].map((seed) => buildFingerprint({ seed, quality: 0.9, wear: 0.1 }))];
   const points = cases.flatMap((entry) => entry.minutiae);
+  const poreCount = cases.reduce((sum, entry) => sum + entry.pores.length, 0);
+  const incipientCount = cases.reduce((sum, entry) => sum + entry.incipientRidges.length, 0);
   assert.ok(cases.every((entry) => entry.ridges.length > 0), "procedural prints need ridge paths");
+  assert.ok(poreCount > 0 && incipientCount > 0, "Level 3 procedural previews need pore and incipient ridge detail");
   assert.ok(points.length > 0, "procedural prints need minutiae");
   const kindCounts = { ending: points.filter((point) => point.kind === "ending").length, bifurcation: points.filter((point) => point.kind === "bifurcation").length };
   assert.ok(kindCounts.ending > 0, "procedural fixtures must contain ridge endings");
@@ -86,7 +91,22 @@ function verifyMinutiae() {
     assert.ok(Number.isFinite(point.angle), "minutia angle must be finite");
     assert.ok(Number.isInteger(point.ridgeIndex) && point.ridgeIndex >= 0 && point.ridgeIndex < geometry.ridges.length, "minutia ridge reference must resolve");
   }
-  console.log(`PASS minutiae: ${points.length} points across six procedural seeds resolve within ${PRINT_WIDTH} × ${PRINT_HEIGHT} bounds (ending ${kindCounts.ending}, bifurcation ${kindCounts.bifurcation})`);
+  console.log(`PASS minutiae: ${points.length} points across six procedural seeds resolve within ${PRINT_WIDTH} × ${PRINT_HEIGHT} bounds (ending ${kindCounts.ending}, bifurcation ${kindCounts.bifurcation}); Level 3 preview has ${poreCount} pores and ${incipientCount} incipient paths`);
+}
+
+function verifyHistogram() {
+  const width = 256; const height = 256; const data = new Uint8ClampedArray(width * height);
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
+    const ridge = Math.sin((x + 0.22 * y + 2.4 * Math.sin(y / 17)) / 3.4);
+    data[y * width + x] = Math.round(116 + 14 * ridge + 2 * Math.sin(x / 29) * Math.cos(y / 31));
+  }
+  const raw = { width, height, data };
+  const before = grayHistogram(raw, 64);
+  const after = grayHistogram(applyCLAHE(raw, 2, 8).image, 64);
+  assert.equal(before.bins.length, 64);
+  assert.equal(after.bins.length, 64);
+  assert.ok(after.spread > before.spread, `CLAHE must expand measured 5th to 95th percentile spread (${before.spread} -> ${after.spread})`);
+  console.log(`PASS histogram: 64 bins, measured spread ${before.spread} to ${after.spread} after CLAHE`);
 }
 
 function luminance(hex) {
@@ -306,6 +326,7 @@ async function verifyRoutesAndAssets() {
 
 verifyThemeContrast();
 verifyMinutiae();
+verifyHistogram();
 await verifyCrypto();
 await verifyMatcher();
 await verifyScannerBridge();

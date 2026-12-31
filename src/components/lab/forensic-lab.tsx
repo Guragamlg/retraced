@@ -5,10 +5,11 @@ import { Activity, AlertTriangle, FileImage, RotateCcw, Waves } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { loadImageFromUrl, applyCLAHE, type GrayImage } from "@/lib/imaging";
 import { compareDescriptors, describeRidgePattern } from "@/lib/vault/descriptor";
+import { OpticalInspection } from "@/components/optical-inspection";
 
 const SAMPLE = "/samples/sample-06.jpg";
-type Stress = "none" | "blur" | "brightness" | "occlusion" | "rotation";
-const STRESS: { id: Stress; label: string }[] = [{ id: "none", label: "Base" }, { id: "blur", label: "Soft blur" }, { id: "brightness", label: "Low light" }, { id: "occlusion", label: "Mask patch" }, { id: "rotation", label: "Rotate" }];
+type Stress = "none" | "pen" | "dry" | "moisture" | "scar" | "partial" | "blur" | "brightness" | "occlusion" | "rotation";
+const STRESS: { id: Stress; label: string }[] = [{ id: "none", label: "Base" }, { id: "pen", label: "Ink stroke" }, { id: "dry", label: "Dry fissures" }, { id: "moisture", label: "Oil bridge" }, { id: "scar", label: "Scar crease" }, { id: "partial", label: "Low pressure" }, { id: "blur", label: "Soft blur" }, { id: "brightness", label: "Low light" }, { id: "occlusion", label: "Mask patch" }, { id: "rotation", label: "Rotate" }];
 function draw(canvas: HTMLCanvasElement | null, image: GrayImage | null) {
   if (!canvas || !image) return;
   canvas.width = image.width; canvas.height = image.height;
@@ -57,6 +58,7 @@ function extractCandidateMinutiae(image: GrayImage): CandidateMinutia[] {
 
 function transform(source: GrayImage, stress: Stress): GrayImage {
   const { width, height } = source; const data = new Uint8ClampedArray(source.data.length);
+  let mean = 0; for (const value of source.data) mean += value; mean /= Math.max(1, source.data.length);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     let sx = x; let sy = y;
     if (stress === "rotation") { const angle = 0.12; const cx = width / 2; const cy = height / 2; sx = Math.round(Math.cos(angle) * (x - cx) + Math.sin(angle) * (y - cy) + cx); sy = Math.round(-Math.sin(angle) * (x - cx) + Math.cos(angle) * (y - cy) + cy); }
@@ -64,6 +66,33 @@ function transform(source: GrayImage, stress: Stress): GrayImage {
     if (stress === "brightness") v = Math.max(0, Math.round((v - 128) * 0.48 + 85));
     if (stress === "blur") { let total = 0; let count = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { total += source.data[Math.max(0, Math.min(height - 1, y + dy)) * width + Math.max(0, Math.min(width - 1, x + dx))] ?? 0; count++; } v = Math.round(total / count); }
     if (stress === "occlusion" && x > width * 0.58 && x < width * 0.77 && y > height * 0.22 && y < height * 0.69) v = 220;
+    if (stress === "pen") {
+      const center = width * 0.29 + y * 0.34 + Math.sin(y / 10) * width * 0.009;
+      const pressure = Math.sin(Math.PI * Math.max(0, Math.min(1, y / height)));
+      const halfWidth = 1.1 + pressure * 3.2;
+      const distance = Math.abs(x - center);
+      if (distance < halfWidth + 2) { const ink = Math.max(0, 0.84 - distance / (halfWidth + 2)) * pressure; v = Math.round(v * (1 - ink) + 18 * ink); }
+    }
+    if (stress === "dry" && mean > v && x > width * 0.12 && x < width * 0.88) {
+      const crack = Math.abs(Math.sin(x * 0.13 + y * 0.17 + Math.sin(y * 0.031) * 2));
+      if (crack < 0.055 && Math.sin(y * 0.071 + x * 0.019) > -0.45) v = Math.min(250, v + 74);
+    }
+    if (stress === "moisture") {
+      const nx = (x - width * 0.63) / (width * 0.18); const ny = (y - height * 0.48) / (height * 0.22);
+      const wet = Math.max(0, 1 - nx * nx - ny * ny);
+      if (wet > 0) v = Math.round(v * (1 - wet * 0.72) + 46 * wet * 0.72);
+    }
+    if (stress === "scar") {
+      const line = width * 0.61 + y * 0.075 + Math.sin(y / 8) * 1.4;
+      const distance = Math.abs(x - line);
+      if (distance < 1.25) v = 24;
+      else if (distance < 4 && x < line) v = source.data[y * width + Math.max(0, x - 2)] ?? v;
+      else if (distance < 4) v = source.data[y * width + Math.min(width - 1, x + 2)] ?? v;
+    }
+    if (stress === "partial") {
+      const fade = Math.max(0, Math.min(0.82, (width * 0.35 - x) / (width * 0.35)));
+      v = Math.round(v * (1 - fade) + 128 * fade);
+    }
     data[y * width + x] = v;
   }
   return { width, height, data };
@@ -91,6 +120,7 @@ export function ForensicLab() {
       <div className="mt-4"><p className="mb-2 mono-label">Multi-hazard arena · synthetic transforms</p><div className="flex flex-wrap gap-2">{STRESS.map((item) => <button key={item.id} type="button" aria-pressed={stress === item.id} onClick={() => setStress(item.id)} className={`min-h-10 rounded-full border px-3 font-mono text-[9px] uppercase tracking-wider ${stress === item.id ? "border-scan/50 bg-scan/10 text-scan" : "border-line text-ink-muted hover:text-ink"}`}>{item.label}</button>)}</div><p className="mt-2 text-[10px] text-ink-faint">Transformations are synthetic and deterministic, not a population study or sensor measurement.</p></div>
       <div className="mt-4 grid gap-2 sm:grid-cols-3"><Metric label="Feature agreement" value={similarity === null ? "--" : `${similarity}%`} note="Descriptor comparison, not matcher FAR/FRR" /><Metric label="Image dimensions" value={base ? `${base.width} × ${base.height}` : "--"} note="Pixels stay in this tab" /><Metric label="Capture path" value="USB bridge or file" note="No camera acquisition" /></div>
     </section><aside className="space-y-4"><section className="card-surface p-4"><div className="flex items-center gap-2"><Waves className="h-4 w-4 text-scan" /><h2 className="font-display text-lg text-ink">Comparator notes</h2></div><p className="mt-2 text-xs leading-relaxed text-ink-muted">The comparison score uses descriptor histogram distance and tile-count difference between the base sample and current stress version. It is an exploratory similarity, not a validated fingerprint matcher score.</p><div className="mt-4 rounded-lg border border-line bg-canvas-deep/45 p-3"><p className="mono-label">Computed now</p><p className="mt-1 font-mono text-[10px] text-ink">CLAHE 8 × 8 · local ridge tiles · histogram</p></div><Button variant="outline" className="mt-4 min-h-11 w-full" onClick={() => { setStress("none"); void loadImageFromUrl(SAMPLE, "forensic lab reset").then(({ gray }) => { setBase(gray); setSelectedName("Bundled sample"); }); }}><RotateCcw className="h-3.5 w-3.5" />Reset bundled sample</Button></section><section className="rounded-xl border border-warn/35 bg-warn/5 p-4"><div className="flex gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" /><div><h2 className="font-mono text-[10px] uppercase tracking-wider text-warn">Not a forensic conclusion</h2><p className="mt-2 text-[11px] leading-relaxed text-ink-muted">Sample transforms do not establish accuracy, liveness, demographic fairness, or spoof resistance. Keep a trained reviewer in the decision path.</p></div></div></section><section className="card-surface p-4"><Activity className="h-4 w-4 text-scan" /><h2 className="mt-2 font-display text-lg text-ink">Allowed inputs</h2><p className="mt-1 text-xs leading-relaxed text-ink-muted">USB scanner bridge, file upload, and bundled samples are supported. Camera-based fingerprint capture is not available.</p></section></aside></div>
+    <div className="mt-4"><OpticalInspection raw={stressed} enhanced={result} /></div>
   </div>;
 }
 function Metric({ label, value, note }: { label: string; value: string; note: string }) { return <div className="rounded-lg border border-line bg-surface/40 p-3"><p className="mono-label">{label}</p><p className="mt-1 font-mono text-sm tabular text-ink">{value}</p><p className="mt-1 text-[9px] leading-relaxed text-ink-faint">{note}</p></div>; }

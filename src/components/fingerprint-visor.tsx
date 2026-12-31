@@ -199,6 +199,13 @@ export function FingerprintVisor({
             )}
           </g>
 
+          <g fill="none" stroke="var(--ink-muted)" strokeWidth="0.62" strokeLinecap="round" opacity="0.34">
+            {geometry.incipientRidges.map((path, index) => <path key={`incipient-${index}`} d={path} />)}
+          </g>
+          <g fill="var(--scan)" opacity="0.72">
+            {geometry.pores.map((pore, index) => <circle key={`pore-${index}`} cx={pore.x} cy={pore.y} r={pore.radius} fillOpacity={pore.opacity} />)}
+          </g>
+
           {/* Enhanced layer. Three merged paths instead of fifty six. Their
               opacity follows the same local sweep variable as the beam. */}
           <g

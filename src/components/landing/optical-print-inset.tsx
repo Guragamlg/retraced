@@ -17,7 +17,15 @@ function damagedCopy(image: GrayImage): GrayImage {
   const data = new Uint8ClampedArray(image.data);
   for (let y = 18; y < image.height - 12; y++) {
     const x = Math.round(image.width * 0.28 + y * 0.32 + Math.sin(y / 9) * 2);
-    for (let dx = -3; dx <= 3; dx++) if (x + dx >= 0 && x + dx < image.width) data[y * image.width + x + dx] = 20;
+    const pressure = Math.sin(Math.PI * y / image.height);
+    const radius = 1 + pressure * 3;
+    for (let dx = -4; dx <= 4; dx++) {
+      const px = x + dx;
+      if (px < 0 || px >= image.width || Math.abs(dx) > radius + 1) continue;
+      const index = y * image.width + px;
+      const blend = Math.max(0, 0.78 - Math.abs(dx) / (radius + 1)) * pressure;
+      data[index] = Math.round((data[index] ?? 0) * (1 - blend) + 18 * blend);
+    }
   }
   return { ...image, data };
 }
