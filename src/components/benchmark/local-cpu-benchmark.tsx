@@ -8,6 +8,7 @@ import { describeRidgePattern } from "@/lib/vault/descriptor";
 import { MODELS, type ModelId, modelPublicUrl } from "@/lib/models";
 import { cachedSession, loadModel, runInference } from "@/lib/inference";
 import { cn } from "@/lib/utils";
+import { RollingNumber } from "@/components/motion/rolling-number";
 
 type Results = { clahe: number; ridge: number; aes: number; total: number; memoryKb: number; memorySource: string; onnx: string; onnxMs: number | null; completedAt: number };
 const PASSES = 5;
@@ -121,10 +122,10 @@ export function LocalCpuBenchmark({ compact = false }: { compact?: boolean }) {
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] text-ink-faint" aria-live="polite"><span className="inline-flex items-center gap-1.5 text-good"><ShieldCheck className="h-3 w-3" />Verified Local Execution</span><span>0 Cloud GPU calls</span>{phase ? <span className="text-scan">{phase}</span> : null}</div>
       {error ? <p className="mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2 font-mono text-[10px] text-warn" role="alert">{error}</p> : null}
       {results ? <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        <Stat label="CLAHE, mean of 5" value={`${results.clahe.toFixed(2)} ms`} />
-        <Stat label="Ridge tiles, mean of 5" value={`${results.ridge.toFixed(2)} ms`} />
-        <Stat label="AES-256-GCM, mean of 5" value={`${results.aes.toFixed(2)} ms`} />
-        <Stat label="Total edge pipeline" value={`${results.total.toFixed(1)} ms`} />
+        <Stat label="CLAHE, mean of 5" value="" number={results.clahe} decimals={2} suffix=" ms" />
+        <Stat label="Ridge tiles, mean of 5" value="" number={results.ridge} decimals={2} suffix=" ms" />
+        <Stat label="AES-256-GCM, mean of 5" value="" number={results.aes} decimals={2} suffix=" ms" />
+        <Stat label="Total edge pipeline" value="" number={results.total} decimals={1} suffix=" ms" />
         <Stat label="Memory footprint" value={`${results.memoryKb.toLocaleString()} KB`} note={results.memorySource} />
         <div className="rounded-xl border border-line bg-canvas-deep/35 p-2.5 sm:col-span-2 lg:col-span-5"><p className="font-mono text-[8px] uppercase tracking-[0.1em] text-ink-faint">Optional cached inference</p><p className="mt-1 font-mono text-[11px] tabular text-ink">{results.onnx}{results.onnxMs === null ? "" : ` · ${results.onnxMs.toFixed(2)} ms`}</p><p className="mt-1 text-[9px] text-ink-faint">{results.onnxMs === null ? "No local cached session was available, so no model download was started." : "Inference used a loaded or Cache API stored model. No scan image left this browser."}</p></div>
       </div> : <div className="mt-3 rounded-xl border border-line bg-canvas-deep/25 px-3 py-2.5"><p className="flex items-center gap-2 font-mono text-[9px] text-ink-faint"><Activity className="h-3 w-3" />{simple ? "Results appear here after the test." : "Measured timings appear here after a local run. No timing is prefilled."}</p></div>}
@@ -133,6 +134,6 @@ export function LocalCpuBenchmark({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
-  return <div className="rounded-xl border border-line bg-canvas-deep/35 p-2.5"><p className="font-mono text-[8px] uppercase tracking-[0.08em] text-ink-faint">{label}</p><p className="mt-1 font-mono text-[15px] tabular text-ink">{value}</p>{note ? <p className="mt-1 text-[8px] leading-relaxed text-ink-faint">{note}</p> : null}</div>;
+function Stat({ label, value, note, number, decimals = 0, suffix = "" }: { label: string; value: string; note?: string; number?: number; decimals?: number; suffix?: string }) {
+  return <div className="rounded-xl border border-line bg-canvas-deep/35 p-2.5"><p className="font-mono text-[8px] uppercase tracking-[0.08em] text-ink-faint">{label}</p><p className="mt-1 font-mono text-[15px] tabular-nums text-ink">{number === undefined ? value : <RollingNumber value={number} decimals={decimals} suffix={suffix} />}</p>{note ? <p className="mt-1 text-[8px] leading-relaxed text-ink-faint">{note}</p> : null}</div>;
 }

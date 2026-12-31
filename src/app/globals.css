@@ -297,6 +297,7 @@ html:has(.homepage-scroll) {
 .homepage-scroll > section {
   scroll-snap-align: start;
   scroll-snap-stop: normal;
+  scroll-margin-top: 4rem;
 }
 
 body {
@@ -328,6 +329,22 @@ body {
 .instrument-led-reject { color: var(--crit); }
 @keyframes led-pulse { from { opacity: 0.58; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .instrument-led-scanning { animation: none; } }
+
+.optical-aperture[data-state="open"] { animation: aperture-enter 240ms cubic-bezier(.19,1,.22,1) both; }
+.optical-aperture[data-state="closed"] { animation: aperture-leave 120ms cubic-bezier(.25,1,.5,1) both; }
+@keyframes aperture-enter { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: scale(1); } }
+@keyframes aperture-leave { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .optical-aperture[data-state="open"], .optical-aperture[data-state="closed"] { animation: none; } }
+
+.optical-elevation-rail { position: fixed; z-index: 35; right: max(12px, calc((100vw - 1440px) / 2)); top: 50%; display: flex; flex-direction: column; gap: 11px; transform: translateY(-50%); }
+.optical-elevation-line { position: absolute; top: 5px; bottom: 5px; right: 3px; width: 1px; background: var(--line-strong); opacity: 0.7; }
+.optical-elevation-stop { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 13px; gap: 7px; color: var(--ink-faint); }
+.optical-elevation-tick { width: 7px; height: 1px; background: currentColor; transition: width 180ms ease, opacity 180ms ease; }
+.optical-elevation-label { position: absolute; right: 15px; opacity: 0; transform: translateX(4px); font: 8px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; transition: opacity 180ms ease, transform 180ms ease; }
+.optical-elevation-stop:hover .optical-elevation-label, .optical-elevation-stop.is-active .optical-elevation-label { opacity: 1; transform: translateX(0); }
+.optical-elevation-stop.is-active { color: var(--scan); }
+.optical-elevation-stop.is-active .optical-elevation-tick { width: 11px; }
+@media (max-width: 1100px), (pointer: coarse) { .optical-elevation-rail { display: none; } }
 
 input[type="range"] {
   appearance: none;
@@ -1081,7 +1098,7 @@ a {
   transform-origin: 50% 45%;
   animation: hand-rest 5s ease-in-out infinite;
 }
-.hand-sculpt-press { transform: translateY(2.5px) scaleY(0.9975); }
+.hand-sculpt-press { animation: none; transform: translateY(2.5px) scaleY(0.9975); }
 .hand-cast-shadow { transition: opacity 280ms ease, transform 280ms ease; transform-origin: center; }
 .hand-contact-active { opacity: 0.78; transform: scale(0.82, 0.74); }
 .sapphire-platen > rect:first-child { opacity: 0.56; transition: opacity 160ms ease; }

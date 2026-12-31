@@ -28,6 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { AcousticToggle } from "@/components/acoustic-toggle";
+import { SPRING_OPTICAL } from "@/lib/motion";
 
 type NavItem = {
   href: string;
@@ -164,7 +165,7 @@ export function SiteHeader() {
                   active ? "text-ink" : "text-ink-muted hover:bg-surface/60 hover:text-ink",
                 )}
               >
-                {active ? <motion.span layoutId="primary-nav-active" className="absolute inset-0 -z-10 rounded-full bg-surface-hover" transition={{ type: "spring", stiffness: 520, damping: 38 }} aria-hidden="true" /> : null}
+                {active ? <motion.span layoutId="primary-nav-active" className="absolute inset-0 -z-10 rounded-full bg-surface-hover" transition={SPRING_OPTICAL} aria-hidden="true" /> : null}
                 <span className="relative z-10">{item.label}</span>
               </Link>
             );

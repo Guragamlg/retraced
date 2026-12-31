@@ -3,6 +3,7 @@ import { ExclusionSimulator } from "@/components/landing/exclusion-simulator";
 import { InteractivePipelineStrip } from "@/components/landing/pipeline-strip";
 import { ThresholdExplorer } from "@/components/landing/threshold-explorer";
 import { LocalCpuBenchmark } from "@/components/benchmark/local-cpu-benchmark";
+import { OpticalElevationRail } from "@/components/landing/optical-elevation-rail";
 import {
   BentoArchitecture,
   BenchmarkSection,
@@ -27,6 +28,7 @@ export default function HomePage() {
       <BenchmarkSection />
       <InstitutionalBand />
       <ConversionBand />
+      <OpticalElevationRail />
     </div>
   );
 }

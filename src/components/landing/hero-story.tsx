@@ -65,6 +65,13 @@ const STOPS = [0, 0.3, 0.58, 0.82] as const;
 export function HeroStory() {
   const reduce = useReducedMotion();
   const { simple } = useCopy();
+  const [finePointer, setFinePointer] = React.useState(false);
+  React.useEffect(() => {
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setFinePointer(query.matches);
+    update(); query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const [tourOpen, setTourOpen] = React.useState(false);
 
@@ -131,7 +138,7 @@ export function HeroStory() {
               copy below it is never pushed off screen. */}
           <motion.div
             className="order-first flex items-center justify-center lg:order-last lg:col-span-7"
-            style={reduce ? undefined : { x: printX, scale: printScale, rotate: printRotate }}
+            style={reduce || !finePointer ? undefined : { x: printX, scale: printScale, rotate: printRotate }}
           >
             <div className="relative aspect-[512/640] w-full max-w-[152px] min-[380px]:max-w-[184px] sm:max-w-[320px] lg:max-w-[560px]">
               <FingerprintVisor

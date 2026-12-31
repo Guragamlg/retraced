@@ -249,7 +249,7 @@ function SecurityThreatModel({ simple }: { simple: boolean }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[90] bg-canvas/75" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[91] max-h-[min(88dvh,780px)] w-[min(94vw,680px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line-strong bg-canvas p-4 shadow-[0_24px_80px_rgba(0,0,0,0.4)] sm:p-6">
+        <Dialog.Content className="optical-aperture fixed left-1/2 top-1/2 z-[91] max-h-[min(88dvh,780px)] w-[min(94vw,680px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line-strong bg-canvas p-4 shadow-[0_24px_80px_rgba(0,0,0,0.4)] sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="mono-label">security and scope</p>
