@@ -232,7 +232,7 @@ async function verifyRoutesAndAssets() {
       return response.status === 200;
     }, "production Next server");
 
-    for (const route of ["/", "/studio?mode=live-test", "/dashboard", "/login", "/signup", "/brief", "/deck", "/retraced-deck.html"]) {
+    for (const route of ["/", "/studio?mode=live-test", "/lab", "/security", "/dashboard", "/login", "/signup", "/brief", "/deck", "/retraced-deck.html"]) {
       const response = await fetch(`${base}${route}`, { redirect: "manual" });
       assert.equal(response.status, 200, `${route} should return 200 (received ${response.status})`);
       const body = await response.text();
@@ -268,7 +268,7 @@ async function verifyRoutesAndAssets() {
     assert.ok(["localhost", "127.0.0.1"].includes(signoutTarget.hostname), "signout redirect must stay on loopback");
     assert.equal(signoutTarget.port, String(port));
     assert.equal(signoutTarget.pathname, "/");
-    console.log("PASS routes/assets: eight routes, manifest/sample/ONNX WASM and same-origin auth redirects");
+    console.log("PASS routes/assets: ten routes including lab/security, manifest/sample/ONNX WASM and same-origin auth redirects");
   } catch (error) {
     if (child.exitCode !== null) throw new Error(`${error.message}\nNext log:\n${logs}`);
     throw error;
