@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { RetracedLogo } from "@/components/RetracedLogo";
 import { ControlsDrawer } from "@/components/controls-drawer";
+import { CommandPalette } from "@/components/command-palette";
 import { Button } from "@/components/ui/button";
 import {
   avatarUrlFor,
@@ -37,9 +38,11 @@ type NavItem = {
 
 const NAV: NavItem[] = [
   { href: "/", label: "Overview", route: "/" },
-  { href: "/studio", label: "Scanner", route: "/studio" },
-  { href: "/#benchmarks", label: "Benchmarks", route: "/", anchor: "benchmarks" },
+  { href: "/studio", label: "Live Studio", route: "/studio" },
+  { href: "/lab", label: "Forensic Lab", route: "/lab" },
+  { href: "/security", label: "Security", route: "/security" },
   { href: "/dashboard", label: "Dashboard", route: "/dashboard" },
+  { href: "/deck", label: "Pitch Deck", route: "/deck" },
 ];
 
 /**
@@ -50,14 +53,12 @@ const NAV: NavItem[] = [
  * could light up together. Here each route item claims only its own pathname
  * and the anchor item is claimed separately, by scroll position on "/".
  */
-function activeHref(pathname: string, anchorInView: string | null) {
-  if (pathname.startsWith("/studio")) return "/studio";
-  if (pathname.startsWith("/dashboard")) return "/dashboard";
-  if (pathname === "/") {
-    if (anchorInView === "benchmarks") return "/#benchmarks";
-    return "/";
-  }
-  return "";
+function activeHref(pathname: string) {
+  if (pathname === "/") return "/";
+  return NAV.find((item) => item.route !== "/" && pathname.startsWith(item.route))?.href ?? "";
+}
+function PlayIcon() {
+  return <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />;
 }
 
 export function SiteHeader() {
@@ -68,8 +69,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [profileOpen, setProfileOpen] = React.useState(false);
-  const [anchorInView, setAnchorInView] = React.useState<string | null>(null);
-  const profileRef = React.useRef<HTMLDivElement>(null);
+    const profileRef = React.useRef<HTMLDivElement>(null);
 
   // The bar only has two states, so the listener flips one boolean at the
   // threshold and never writes during scroll past it.
@@ -98,29 +98,6 @@ export function SiteHeader() {
     setProfileOpen(false);
   }, [pathname]);
 
-  // Scroll spy is scoped to the landing page. On every other route there is no
-  // benchmark section to claim, so the observer never mounts.
-  React.useEffect(() => {
-    if (pathname !== "/") {
-      setAnchorInView(null);
-      return;
-    }
-    const target = document.getElementById("benchmarks");
-    if (!target || typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        setAnchorInView(entry?.isIntersecting ? "benchmarks" : null);
-      },
-      // A narrow band near the top of the viewport, so the item claims the
-      // navigation only while the section actually occupies the reading area.
-      { rootMargin: "-25% 0px -45% 0px", threshold: 0 },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [pathname]);
-
   React.useEffect(() => {
     if (!profileOpen) return;
     const onPointerDown = (event: PointerEvent) => {
@@ -140,7 +117,7 @@ export function SiteHeader() {
   const avatar = avatarUrlFor(user, profile);
   const name = displayNameFor(user, profile);
   const provider = providerLabelFor(user);
-  const current = activeHref(pathname, anchorInView);
+  const current = activeHref(pathname);
 
   async function handleSignOut() {
     await signOut();
@@ -171,7 +148,7 @@ export function SiteHeader() {
           <RetracedLogo size={30} />
         </Link>
 
-        <nav className="ml-5 hidden items-center gap-0.5 lg:flex" aria-label="Primary">
+        <nav className="ml-3 hidden items-center gap-0.5 xl:flex 2xl:ml-5" aria-label="Primary">
           {NAV.map((item) => {
             const active = current === item.href;
             return (
@@ -182,7 +159,7 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 data-active={active ? "true" : "false"}
                 className={cn(
-                  "nav-link relative rounded-full px-3 py-1.5 text-[13px]",
+                  "nav-link relative rounded-full px-2.5 py-1.5 text-[12px] 2xl:px-3 2xl:text-[13px]",
                   active
                     ? "bg-surface-hover text-ink"
                     : "text-ink-muted hover:bg-surface/60 hover:text-ink",
@@ -194,7 +171,11 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <Button asChild variant="scan" size="sm" className="sweep hidden md:inline-flex">
+            <Link href="/studio?mode=live-test"><PlayIcon />Live Judge Test</Link>
+          </Button>
+          <CommandPalette />
           <ControlsDrawer />
 
           {ready && user ? (
@@ -318,7 +299,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setMenuOpen((value) => !value)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-muted transition-colors hover:text-ink lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-lg border border-line text-ink-muted transition-colors hover:text-ink xl:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
@@ -336,7 +317,7 @@ export function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-line bg-canvas lg:hidden"
+            className="overflow-hidden border-t border-line bg-canvas xl:hidden"
             aria-label="Mobile"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-3">
@@ -359,6 +340,9 @@ export function SiteHeader() {
                   </Link>
                 );
               })}
+              <Button asChild variant="scan" size="sm" className="sweep mt-2 min-h-11 w-full">
+                <Link href="/studio?mode=live-test"><PlayIcon />Live Judge Test</Link>
+              </Button>
               {!user ? (
                 <div className="mt-1 flex gap-2 border-t border-line pt-3">
                   <Button asChild variant="outline" size="sm" className="flex-1">

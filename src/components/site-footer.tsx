@@ -6,6 +6,8 @@ import { ChevronDown, Github, Globe2 } from "lucide-react";
 import { RetracedEmblem, RetracedWordmark } from "@/components/RetracedLogo";
 import { cn } from "@/lib/utils";
 
+const BUILD_SHA = (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? process.env.NEXT_PUBLIC_GIT_SHA ?? "local-dev").slice(0, 7);
+
 export function SiteFooter() {
   return (
     <footer className="relative mt-24 border-t border-line bg-canvas-deep/40 no-print">
@@ -52,8 +54,23 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/lab" className="transition-colors hover:text-ink">
+                  Forensic lab
+                </Link>
+              </li>
+              <li>
+                <Link href="/security" className="transition-colors hover:text-ink">
+                  Security lab
+                </Link>
+              </li>
+              <li>
                 <Link href="/dashboard" className="transition-colors hover:text-ink">
                   Audit dashboard
+                </Link>
+              </li>
+              <li>
+                <Link href="/deck" className="transition-colors hover:text-ink">
+                  Pitch deck
                 </Link>
               </li>
               <li>
@@ -104,7 +121,9 @@ export function SiteFooter() {
             Built in Sharjah, United Arab Emirates. Model weights and metrics belong to the
             Edge Biometrics Lab.
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted">UN SDG 10 · Access</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink-faint">Retraced v3.0 · Build {BUILD_SHA}</span>
             <span className="inline-flex items-center gap-1.5">
               <Globe2 className="h-3.5 w-3.5" />
               Four-mode accessible theme
