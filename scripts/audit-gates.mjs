@@ -103,6 +103,7 @@ assert.match(studioPage, /searchParams/);
 assert.match(studioPage, /initialLiveTestMode/);
 for (const route of ["/studio", "/lab", "/security", "/dashboard", "/deck", "/brief"]) assert.ok(header.includes(`href: \"${route}\"`) || commandPalette.includes(`href: \"${route}\"`), `navigation should include ${route}`);
 assert.ok(header.includes("Live Judge Test") && commandPalette.includes("metaKey || event.ctrlKey"));
+assert.ok(header.includes("layoutId=\"primary-nav-active\"") && header.includes("stiffness: 520"));
 assert.ok(commandPalette.includes("retraced:run-benchmark") && commandPalette.includes("retraced:start-tour"));
 assert.ok(homepage.includes("InteractiveHero") && homepage.includes("ExclusionSimulator") && homepage.includes("PipelineStrip"));
 assert.ok(forensicLab.includes("applyCLAHE") && forensicLab.includes("describeRidgePattern") && forensicLab.includes("compareDescriptors"));

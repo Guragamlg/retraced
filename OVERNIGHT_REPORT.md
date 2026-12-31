@@ -1,5 +1,12 @@
 # Retraced v3.0 Overnight Report
 
+## v3.1 forensic baseline record
+
+- **PRE_V3_SHA:** `4d3f6d08c1ac30e2fa43e0a54cdf22167ce1bf17`, the merged head of PR #2 and the immediate parent of the v3.0 work series.
+- **HEAD at restoration start:** `365e7d3de0231281d131de646c0471a86a0ee9c0`.
+- `git log --all --oneline -n 30` showed the v3.0 series beginning at `0986a56`; the pre-v3 commit was fetched from the existing `arena/540213af-retraced` remote ref for read-only inspection. No branch switch was made.
+- The baseline `globals.css` was restored verbatim, retaining only the additive `.tour-target` rule required by the v3 tour. The header keeps its six-route v3 navigation and Live Judge Test palette while gaining a spring `layoutId` active indicator.
+
 ## Delivery status
 
 - **Branch:** `arena/446fadae-retraced`

@@ -160,12 +160,11 @@ export function SiteHeader() {
                 data-active={active ? "true" : "false"}
                 className={cn(
                   "nav-link relative rounded-full px-2.5 py-1.5 text-[12px] 2xl:px-3 2xl:text-[13px]",
-                  active
-                    ? "bg-surface-hover text-ink"
-                    : "text-ink-muted hover:bg-surface/60 hover:text-ink",
+                  active ? "text-ink" : "text-ink-muted hover:bg-surface/60 hover:text-ink",
                 )}
               >
-                {item.label}
+                {active ? <motion.span layoutId="primary-nav-active" className="absolute inset-0 -z-10 rounded-full bg-surface-hover" transition={{ type: "spring", stiffness: 520, damping: 38 }} aria-hidden="true" /> : null}
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
