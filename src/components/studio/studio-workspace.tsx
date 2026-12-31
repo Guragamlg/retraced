@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Fingerprint, ShieldCheck } from "lucide-react";
 import { useScanner } from "@/hooks/use-scanner";
@@ -21,6 +22,9 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/components/ui/toast";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { BriefQr } from "@/components/brief/brief-qr";
+import { TenFingerEnrollment } from "@/components/studio/ten-finger-enrollment";
+import { QualityRadar } from "@/components/studio/quality-radar";
 
 /**
  * The scanner, in three stages rather than three columns.
@@ -46,6 +50,7 @@ export function StudioWorkspace({ initialLiveTestMode = false }: { initialLiveTe
   const [showAdvanced, setShowAdvanced] = React.useState(false);
   const [showXray, setShowXray] = React.useState(false);
   const [liveTestMode, setLiveTestMode] = React.useState(initialLiveTestMode);
+  const [qrOpen, setQrOpen] = React.useState(false);
 
   React.useEffect(() => {
     const syncMode = () => setLiveTestMode(new URLSearchParams(window.location.search).get("mode") === "live-test");
@@ -170,11 +175,15 @@ export function StudioWorkspace({ initialLiveTestMode = false }: { initialLiveTe
           </span>
           <Link
             href="/#benchmarks"
-            className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint transition-colors hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-1 px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint transition-colors hover:text-ink"
           >
             <BookOpen className="h-3 w-3" />
             numbers
           </Link>
+          <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
+            <Dialog.Trigger asChild><button type="button" className="min-h-11 rounded-full border border-line px-3 font-mono text-[9px] uppercase tracking-wider text-ink-muted hover:text-ink">Share QR</button></Dialog.Trigger>
+            <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-[80] bg-black/55" /><Dialog.Content className="fixed left-1/2 top-1/2 z-[81] w-[min(90vw,22rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line-strong bg-surface p-5 text-center shadow-xl"><Dialog.Title className="font-display text-xl text-ink">Open Retraced on another device</Dialog.Title><Dialog.Description className="mt-2 text-xs leading-relaxed text-ink-muted">Scan the project QR code to view the live brief and lab overview.</Dialog.Description><div className="mx-auto mt-4 w-fit rounded-xl bg-white p-2"><BriefQr /></div><Dialog.Close asChild><button type="button" className="mt-4 min-h-11 rounded-full border border-line px-4 font-mono text-[9px] uppercase tracking-wider text-ink">Close</button></Dialog.Close></Dialog.Content></Dialog.Portal>
+          </Dialog.Root>
         </div>
       </div>
 
@@ -356,6 +365,11 @@ export function StudioWorkspace({ initialLiveTestMode = false }: { initialLiveTe
           <VerificationReceipt record={scanner.record} />
         </div>
       ) : null}
+
+      <div className="mt-4 grid gap-3 lg:grid-cols-[0.8fr_1.2fr]">
+        <QualityRadar values={scanner.stats ? [Math.min(100, scanner.stats.contrastEnhanced * 2), Math.min(100, (scanner.stats.enhanced?.stdDev ?? 0) * 1.5), Math.min(100, scanner.stats.raw.stdDev * 1.5), scanner.stats.enhanced ? Math.round((scanner.stats.enhanced.max - scanner.stats.enhanced.min) / 2.55) : 0, scanner.record ? Math.round(scanner.record.confidence * 100) : 0] : [0, 0, 0, 0, 0]} />
+        <TenFingerEnrollment gray={scanner.enhanced} sourceLabel={scanner.sourceLabel} />
+      </div>
 
       <OcclusionSurvivalCurve print={scanner.cropped} />
 
