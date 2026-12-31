@@ -1,4 +1,11 @@
-# Retraced v3.1 Restoration and Integration Report
+# Retraced v3.2 Physical Realism and Instrument Report
+
+## v3.2 phase progress
+
+- **Phase 1 in progress:** added a theme-token-driven `RealisticOpticalHand` SVG treatment to the existing Studio hand reveal, the ten-finger selector, and the restored homepage story. The hand includes contour and palm line detail, a sapphire window, scale ticks, contact halo, press state, latent fade, and reduced-motion rules. The existing Studio capture/reveal workflow remains in place. These are interface illustrations, not photorealistic hand anatomy or a physical FTIR measurement. Typecheck and audit gates pass for this phase.
+- **Phases 2–6:** pending.
+
+## v3.1 restoration record
 
 ## v3.1 forensic baseline record
 

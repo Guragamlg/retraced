@@ -85,6 +85,12 @@
   --logo-word-a: #f2f6fc;
   --logo-word-b: #22d3ee;
   --logo-word-c: #7ce7f5;
+  --hand-highlight: #9eafc2;
+  --hand-mid: #526276;
+  --hand-shadow: #101621;
+  --hand-rim: #9eafc2;
+  --hand-crease: #273447;
+  --hand-contour: #d9e6f1;
 }
 
 [data-theme="light"] {
@@ -130,6 +136,12 @@
   --logo-word-a: #0b132b;
   --logo-word-b: #0c7168;
   --logo-word-c: #0f8f86;
+  --hand-highlight: #fff8ea;
+  --hand-mid: #d2c6ae;
+  --hand-shadow: #877e6e;
+  --hand-rim: #655e52;
+  --hand-crease: #8f806b;
+  --hand-contour: #fffdf7;
 }
 
 [data-theme="high-contrast"] {
@@ -175,6 +187,12 @@
   --logo-word-a: #ffffff;
   --logo-word-b: #00f5ff;
   --logo-word-c: #00f5ff;
+  --hand-highlight: #ffffff;
+  --hand-mid: #b8b8b8;
+  --hand-shadow: #000000;
+  --hand-rim: #ffffff;
+  --hand-crease: #ffffff;
+  --hand-contour: #ffffff;
 }
 
 [data-theme="low-contrast"] {
@@ -220,6 +238,12 @@
   --logo-word-a: #d3dbe6;
   --logo-word-b: #a3c3ca;
   --logo-word-c: #b9d6db;
+  --hand-highlight: #d7e0e8;
+  --hand-mid: #75818e;
+  --hand-shadow: #343a42;
+  --hand-rim: #c0ccd5;
+  --hand-crease: #929eaa;
+  --hand-contour: #e2e9ee;
 }
 
 @theme inline {
@@ -1001,6 +1025,27 @@ a {
 
 /* ------------------------------------------------------------ hand reveal */
 
+.hand-sculpt {
+  transform-origin: 50% 45%;
+  animation: hand-rest 5s ease-in-out infinite;
+}
+.hand-sculpt-press { transform: translateY(2.5px) scaleY(0.9975); }
+.hand-cast-shadow { transition: opacity 280ms ease, transform 280ms ease; transform-origin: center; }
+.hand-contact-active { opacity: 0.78; transform: scale(0.82, 0.74); }
+.sapphire-platen > rect:first-child { opacity: 0.56; transition: opacity 160ms ease; }
+.hand-stage.is-scanning .sapphire-platen > rect:first-child { opacity: 1; }
+.ftir-contact { opacity: 0.08; transform-origin: center; transition: opacity 160ms ease, transform 320ms cubic-bezier(0.19, 1, 0.22, 1); }
+.ftir-contact-active { opacity: 0.72; transform: scale(1.05, 0.9); }
+.prism-laser { stroke: #e8ffff; stroke-width: 1.5; opacity: 0; filter: drop-shadow(0 0 2px var(--scan)); }
+.hand-stage.is-scanning .prism-laser { opacity: 0.96; animation: prism-sweep 560ms cubic-bezier(0.19, 1, 0.22, 1) 160ms both; }
+.centroid-lock { opacity: 0.32; transform-origin: center; transform-box: fill-box; transform: scale(1.8); transition: opacity 180ms ease, transform 180ms ease; }
+.centroid-locked { opacity: 1; transform: scale(1); }
+.glass-latent { animation: latent-decay 1200ms ease-out both; }
+@keyframes hand-rest { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.0025); } }
+@keyframes prism-sweep { from { transform: translateY(-18px); } to { transform: translateY(18px); } }
+@keyframes latent-decay { from { opacity: 0.18; } to { opacity: 0; } }
+
+
 /* One value drives the whole reveal: `--beam`, written by a single rAF loop on
    the stage. The print clip and the beam position both read it, so they can
    never disagree, and every frame is a paint-level clip plus a compositor
@@ -1123,6 +1168,11 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hand-sculpt,
+  .prism-laser,
+  .glass-latent,
+  .ftir-contact,
+  .hand-cast-shadow { animation: none; transition: none; }
   .hand-tip circle:not([stroke]) {
     animation: none;
   }

@@ -27,6 +27,7 @@ const authForm = read("src/components/auth/auth-form.tsx");
 const studioPage = read("src/app/studio/page.tsx");
 const tenFinger = read("src/components/studio/ten-finger-enrollment.tsx");
 const qualityRadar = read("src/components/studio/quality-radar.tsx");
+const realisticHand = read("src/components/studio/realistic-optical-hand.tsx");
 const dashboard = read("src/components/dashboard/dashboard-client.tsx");
 const header = read("src/components/site-header.tsx");
 const footer = read("src/components/site-footer.tsx");
@@ -122,6 +123,9 @@ assert.ok(tenFinger.includes("Left thumb") && tenFinger.includes("Right little")
 assert.match(studioWorkspace, /Full Workbench/);
 assert.match(studioWorkspace, /Share QR/);
 assert.match(studioWorkspace, /QualityRadar/);
+assert.ok(realisticHand.includes("sapphire-platen") && realisticHand.includes("ftir-contact") && realisticHand.includes("hand-sculpt-press"));
+assert.match(globals, /@keyframes latent-decay/);
+assert.doesNotMatch(realisticHand, /getUserMedia|mediaDevices/);
 assert.doesNotMatch(studioWorkspace, /getUserMedia|mediaDevices/);
 assert.match(overnight, /verifyMinutiae/);
 assert.ok(qualityRadar.includes("<svg") && qualityRadar.includes("not a match confidence score"));

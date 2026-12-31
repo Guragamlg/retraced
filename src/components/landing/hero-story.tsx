@@ -6,6 +6,7 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "fr
 import { ArrowRight, Fingerprint, ScanLine, ShieldCheck, Sparkles } from "lucide-react";
 import { FingerprintVisor } from "@/components/fingerprint-visor";
 import { InteractiveOpticalPrint } from "@/components/landing/optical-print-inset";
+import { RealisticOpticalHand } from "@/components/studio/realistic-optical-hand";
 import { GuidedTour } from "@/components/landing/guided-tour";
 import { useCopy } from "@/components/theme/language-provider";
 import { PLAIN } from "@/lib/copy";
@@ -141,6 +142,7 @@ export function HeroStory() {
                 compact
                 className="h-full w-full"
               />
+              <div className="pointer-events-none absolute left-[-1%] top-[3%] z-10 h-[clamp(100px,24vw,210px)] w-[clamp(68px,12vw,112px)] opacity-80" aria-hidden="true"><RealisticOpticalHand phase="empty" className="h-full w-full" /></div>
               <div className="absolute bottom-[7%] right-[-5%] z-20 w-[clamp(116px,21vw,190px)] sm:bottom-[6%] sm:right-[-2%]">
                 <InteractiveOpticalPrint />
               </div>

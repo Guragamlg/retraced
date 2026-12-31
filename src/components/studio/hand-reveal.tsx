@@ -4,6 +4,7 @@ import * as React from "react";
 import type { GrayImage } from "@/lib/imaging";
 import { greyToMaskUrl } from "@/lib/print-mask";
 import { cn } from "@/lib/utils";
+import { RealisticOpticalHand } from "@/components/studio/realistic-optical-hand";
 
 /**
  * Hand reveal.
@@ -19,23 +20,6 @@ import { cn } from "@/lib/utils";
  */
 
 export type RevealPhase = "empty" | "scanning" | "settled";
-
-const OUTLINE =
-  "M222.0 136.0 L221.7 132.0 L220.4 127.4 L218.7 123.8 L216.3 120.5 L213.5 117.7 L209.6 115.0 " +
-  "L205.3 113.1 L201.4 112.2 L196.7 112.0 L192.7 112.6 L188.2 114.1 L184.7 116.0 L181.5 118.6 " +
-  "L178.8 121.6 L176.7 125.0 L174.9 129.4 L174.0 136.0 L174.0 300.0 L155.0 300.0 L154.9 166.4 " +
-  "L153.2 160.2 L150.0 154.7 L145.3 150.2 L139.6 147.3 L135.2 146.2 L130.7 146.0 L126.3 146.7 " +
-  "L121.4 148.6 L117.7 151.0 L114.0 154.7 L111.6 158.4 L109.9 162.6 L109.0 169.0 L109.0 256.3 " +
-  "L102.2 241.0 L97.9 235.4 L94.4 232.6 L90.4 230.6 L86.0 229.4 L80.9 229.0 L75.8 229.8 " +
-  "L71.0 231.8 L66.8 234.7 L63.4 238.5 L60.8 243.0 L59.3 248.6 L59.1 253.7 L60.0 258.8 " +
-  "L76.4 296.0 L104.6 329.1 L109.2 333.1 L110.5 338.2 L112.9 342.8 L116.2 346.7 L120.7 350.0 " +
-  "L121.8 361.4 L123.4 366.1 L145.3 401.7 L148.5 405.5 L151.1 407.5 L172.2 418.1 L175.3 419.3 " +
-  "L178.6 419.9 L301.8 420.0 L306.7 419.3 L328.3 408.8 L330.9 406.7 L333.2 404.2 L334.9 401.4 " +
-  "L336.1 398.2 L345.5 363.6 L345.7 358.7 L342.0 320.7 L342.0 206.0 L341.1 199.9 L338.6 194.3 " +
-  "L334.2 189.2 L328.4 185.7 L322.5 184.1 L316.3 184.3 L309.9 186.5 L304.4 190.4 L300.7 195.4 " +
-  "L298.9 199.9 L298.0 205.4 L298.0 300.0 L285.0 300.0 L285.0 163.0 L284.3 157.3 L282.1 151.9 " +
-  "L278.7 147.2 L274.2 143.5 L269.0 141.1 L263.3 140.0 L257.5 140.4 L252.0 142.3 L247.2 145.4 " +
-  "L244.0 148.7 L241.6 152.4 L239.7 157.3 L239.0 161.7 L239.0 300.0 L222.0 300.0 L222.0 136.0 Z";
 
 /** The core of the print, in the same 400 by 580 space, where the reticle sits. */
 const TIP = { x: 200, y: 246, r: 52 };
@@ -113,7 +97,7 @@ export function HandReveal({
 
     settledRef.current = false;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduce ? 200 : 2200;
+    const duration = reduce ? 0 : 900;
     let start = 0;
     let frame = 0;
 
@@ -169,14 +153,7 @@ export function HandReveal({
                 : "A fingerprint rendered on the palm, ready to read"
           }
         >
-          <path
-            d={OUTLINE}
-            fill="none"
-            stroke="var(--line-strong)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-            className="hand-outline"
-          />
+          <RealisticOpticalHand x={0} y={0} side="right" phase={phase} className="h-full w-full hand-outline" />
 
           {/* The press point. Twenty-four ticks around the fingertip read as an
               instrument looking for a finger rather than a decoration. */}
