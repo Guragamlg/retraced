@@ -10,7 +10,7 @@ const SHELL_CACHE = "retraced-shell-v1";
 // a version mismatch against whatever binary the page now asks for.
 const RUNTIME_CACHE = "retraced-runtime-v3";
 
-const SHELL_ASSETS = ["/", "/studio", "/manifest.webmanifest", "/gms-logo.png", "/icon.svg"];
+const SHELL_ASSETS = ["/", "/studio", "/deck", "/retraced-deck.html", "/manifest.webmanifest", "/gms-logo.png", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

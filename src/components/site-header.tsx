@@ -153,7 +153,7 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300",
+        "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 print:hidden",
         // A backdrop blur on a bar that is pinned over moving content means the
         // browser re-filters the whole strip on every scroll frame. A near opaque
         // tint reads the same and costs nothing.

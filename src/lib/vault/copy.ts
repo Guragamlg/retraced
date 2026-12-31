@@ -100,6 +100,7 @@ export const VAULT_COPY = {
     run: { standard: "Identify", simple: "See who it is" },
     running: { standard: "Comparing", simple: "Looking" },
     toolPen: { standard: "Ink", simple: "Pen" },
+    toolSmudge: { standard: "Smudge blur", simple: "Blur mark" },
     toolHide: { standard: "Hide", simple: "Cover" },
     toolErase: { standard: "Erase", simple: "Rub out" },
     brush: { standard: "Brush", simple: "Pen size" },
@@ -172,6 +173,7 @@ export const VAULT_COPY = {
     penCrossout: { standard: "Pen crossout", simple: "Scribble across it" },
     hide25: { standard: "Hide 25%", simple: "Cover a quarter" },
     hide40: { standard: "Hide 40%", simple: "Cover most of it" },
+    agedSkin: { standard: "Aged dry skin", simple: "Dry skin cracks" },
     undo: { standard: "Undo", simple: "Take back" },
     reset: { standard: "Reset", simple: "Start over" },
     loadFirst: { standard: "Load a print to mark it", simple: "Pick a print first" },
@@ -183,7 +185,7 @@ export const VAULT_COPY = {
     restore: { standard: "Restore", simple: "Bring a copy back" },
     openBackup: { standard: "Open a backup", simple: "Open a saved copy" },
     chooseFile: { standard: "Choose file", simple: "Pick the file" },
-    unlockDevice: { standard: "Unlock this device", simple: "Open it here" },
+    unlockDevice: { standard: "Open this device", simple: "Open it here" },
     passphrase: { standard: "Passphrase", simple: "Password" },
     passphrasePlaceholder: { standard: "At least 12 characters", simple: "12 characters or more" },
     passphraseHint: {
@@ -191,7 +193,7 @@ export const VAULT_COPY = {
       simple: "Add a password so you can get the key back on another device",
     },
     restoreFileLabel: { standard: "Restore from a backup file", simple: "Open a saved key file" },
-    restorePassLabel: { standard: "Or unlock with the passphrase", simple: "Or type the password" },
+    restorePassLabel: { standard: "Or open with the passphrase", simple: "Or type the password" },
 
     reader: { standard: "Reader", simple: "Scanner" },
     readerIdle: { standard: "idle", simple: "waiting" },

@@ -12,6 +12,8 @@ export default function SignupPage() {
     <AuthShell
       title="Create a lab account."
       subtitle="One account per operator. Scans stay private to you through row level security."
+      simpleTitle="Make a lab account."
+      simpleSubtitle="Your scan results stay private to your account."
     >
       <AuthForm mode="signup" />
     </AuthShell>

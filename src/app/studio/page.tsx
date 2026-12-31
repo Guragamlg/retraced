@@ -7,6 +7,11 @@ export const metadata: Metadata = {
     "Read one fingerprint from a plugged-in USB or optical reader, watch the print land on the hand, then verify on this device.",
 };
 
-export default function StudioPage() {
-  return <StudioWorkspace />;
+export default async function StudioPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
+  const params = await searchParams;
+  return <StudioWorkspace initialLiveTestMode={params.mode === "live-test"} />;
 }

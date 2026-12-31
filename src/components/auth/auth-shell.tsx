@@ -7,6 +7,7 @@ import { ArrowLeft, BadgeCheck, Fingerprint, LockKeyhole, ScanLine, Waves } from
 import { GmsMark } from "@/components/brand/gms-mark";
 import { Button } from "@/components/ui/button";
 import { getFingerprint } from "@/lib/fingerprint";
+import { useCopy } from "@/components/theme/language-provider";
 
 const CLAIMS = [
   {
@@ -26,15 +27,26 @@ const CLAIMS = [
   },
 ];
 
+const SIMPLE_CLAIMS = [
+  { title: "Your print stays here", body: "The scan runs in this browser. Only the result is saved to the account." },
+  { title: "Worn prints can still work", body: "Image cleanup helps bring out dry or faint ridge lines." },
+  { title: "Every check gets a receipt", body: "The receipt records the result, not the fingerprint image." },
+];
+
 export function AuthShell({
   title,
   subtitle,
+  simpleTitle,
+  simpleSubtitle,
   children,
 }: {
   title: string;
   subtitle: string;
+  simpleTitle?: string;
+  simpleSubtitle?: string;
   children: React.ReactNode;
 }) {
+  const { simple } = useCopy();
   const reduce = useReducedMotion();
   const geometry = React.useMemo(() => getFingerprint(), []);
 
@@ -46,7 +58,7 @@ export function AuthShell({
           className="mb-8 inline-flex w-fit items-center gap-1.5 text-[12.5px] text-ink-faint transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to overview
+          {simple ? "Back to home" : "Back to overview"}
         </Link>
         <div className="flex items-center gap-2.5">
           <GmsMark size={40} />
@@ -58,26 +70,25 @@ export function AuthShell({
           </div>
         </div>
         <h1 className="mt-7 font-display text-[clamp(1.6rem,2.4vw,2.1rem)] font-semibold leading-tight text-ink">
-          {title}
+          {simple && simpleTitle ? simpleTitle : title}
         </h1>
-        <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-ink-muted">{subtitle}</p>
+        <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-ink-muted">{simple && simpleSubtitle ? simpleSubtitle : subtitle}</p>
         <div className="mt-8 max-w-sm">{children}</div>
         {/* Guest route, stated as a first-class option rather than a fallback:
             scanning needs no account, only saving the ledger does. */}
         <div className="mt-6 max-w-sm border-t border-line pt-5">
           <p className="text-[12.5px] leading-relaxed text-ink-muted">
-            No account needed to try it. The scanner runs on this device and keeps nothing.
+            {simple ? "Try the scanner without an account. It runs on this device and saves no print." : "No account needed to try it. The scanner runs on this device and keeps nothing."}
           </p>
           <Button asChild variant="subtle" size="sm" className="sweep mt-2.5">
             <Link href="/studio">
               <ScanLine className="h-3.5 w-3.5" />
-              Open the scanner
+              {simple ? "Try the scanner" : "Open the scanner"}
             </Link>
           </Button>
         </div>
         <p className="mt-8 max-w-sm font-mono text-[10px] leading-relaxed text-ink-faint">
-          By continuing you agree that verification logs are stored against your account for
-          audit. Fingerprint images are never stored, by design.
+          {simple ? "If you sign in, the account keeps check results for review. Fingerprint images are not saved." : "By continuing you agree that verification logs are stored against your account for audit. Fingerprint images are never stored, by design."}
         </p>
       </div>
 
@@ -131,7 +142,7 @@ export function AuthShell({
           </div>
 
           <ul className="mt-8 space-y-4">
-            {CLAIMS.map((claim, index) => {
+            {(simple ? CLAIMS.map((claim, index) => ({ ...claim, ...SIMPLE_CLAIMS[index] })) : CLAIMS).map((claim, index) => {
               const Icon = claim.icon;
               return (
                 <motion.li
@@ -155,7 +166,7 @@ export function AuthShell({
 
           <div className="mt-8 flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint">
             <Fingerprint className="h-3.5 w-3.5" />
-            print {geometry.stats.ridgeCount} ridges, {geometry.minutiae.length} minutiae
+            {simple ? `${geometry.stats.ridgeCount} ridge lines` : `print ${geometry.stats.ridgeCount} ridges, ${geometry.minutiae.length} minutiae`}
           </div>
         </div>
       </div>

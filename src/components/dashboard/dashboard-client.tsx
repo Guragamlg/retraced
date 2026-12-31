@@ -26,6 +26,7 @@ import { GroupedBars, RocChart } from "@/components/charts/benchmark-charts";
 import { FALLBACK_METRICS, MODELS } from "@/lib/models";
 import { PlainGuide } from "@/components/plain-guide";
 import { RidgeExplorer } from "@/components/ridge-explorer";
+import { LocalCpuBenchmark } from "@/components/benchmark/local-cpu-benchmark";
 import { useCopy } from "@/components/theme/language-provider";
 import { PLAIN } from "@/lib/copy";
 import { cn, formatDate, formatMs } from "@/lib/utils";
@@ -332,6 +333,8 @@ export function DashboardClient({ initialLogs, initialSubjects }: Props) {
           </div>
         </div>
       </div>
+
+      <div className="mt-6"><LocalCpuBenchmark compact /></div>
 
       {/* Interactive ridge telemetry */}
       <section className="mt-6" aria-label="Live ridge telemetry">

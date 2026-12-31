@@ -34,6 +34,11 @@ create policy "profiles update own" on public.profiles
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
+drop policy if exists "profiles delete own" on public.profiles;
+create policy "profiles delete own" on public.profiles
+  for delete to authenticated
+  using ((select auth.uid()) = id);
+
 -- ------------------------------------------------------- enrolled_subjects
 create table if not exists public.enrolled_subjects (
   id uuid primary key default gen_random_uuid(),
@@ -105,6 +110,12 @@ create policy "logs select own" on public.scan_logs
 drop policy if exists "logs insert own" on public.scan_logs;
 create policy "logs insert own" on public.scan_logs
   for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "logs update own" on public.scan_logs;
+create policy "logs update own" on public.scan_logs
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
 drop policy if exists "logs delete own" on public.scan_logs;
@@ -186,7 +197,7 @@ create policy "models authenticated delete" on storage.objects
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.profiles to authenticated;
 grant select, insert, update, delete on public.enrolled_subjects to authenticated;
-grant select, insert, delete on public.scan_logs to authenticated;
+grant select, insert, update, delete on public.scan_logs to authenticated;
 
 -- --------------------------------------------------------------- helpers
 create or replace function public.get_email_verification_summary()

@@ -199,14 +199,13 @@ export function FingerprintVisor({
             )}
           </g>
 
-          {/* Enhanced layer. Three merged paths instead of fifty six, revealed
-              behind the sweep beam by a mask that reads the same variable. */}
+          {/* Enhanced layer. Three merged paths instead of fifty six. Their
+              opacity follows the same local sweep variable as the beam. */}
           <g
             fill="none"
             stroke="var(--scan)"
             strokeWidth={compact ? 1.2 : 1.45}
             strokeLinecap="round"
-            className="mask-sweep"
             style={{ opacity: "calc(var(--sweep) * 1.5)" }}
           >
             {buckets.paths.map((bucket, index) => (

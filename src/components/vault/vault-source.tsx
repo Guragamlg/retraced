@@ -7,7 +7,7 @@ import { Badge, Spinner } from "@/components/ui/misc";
 import { SAMPLE_PRINTS } from "@/hooks/use-scanner";
 import { loadImageFile, loadImageFromUrl, isAcceptedImage, type LoadedImage } from "@/lib/imaging";
 import { parseHidReport, requestReader, webHidSupported, type HidDeviceLike } from "@/lib/scanner-device";
-import { frameToDataUrl } from "@/lib/scanner-device";
+import { frameToDataUrl, bridgePayloadToFile, readBridge } from "@/lib/scanner-device";
 import { useCopy } from "@/components/theme/language-provider";
 import { VAULT_COPY } from "@/lib/vault/copy";
 import { cn } from "@/lib/utils";
@@ -40,10 +40,13 @@ export function VaultSource({
   const [error, setError] = React.useState<string | null>(null);
   const [hidReady, setHidReady] = React.useState<boolean | null>(null);
   const [dragging, setDragging] = React.useState(false);
-  const [mode, setMode] = React.useState<"reader" | "file" | "sample">("file");
+  const [mode, setMode] = React.useState<"reader" | "bridge" | "file" | "sample">("file");
+  const [bridge, setBridge] = React.useState("http://127.0.0.1:8765/latest-scan");
 
   React.useEffect(() => {
     setHidReady(webHidSupported());
+    const stored = window.localStorage.getItem("retraced:bridge");
+    if (stored) setBridge(stored);
   }, []);
 
   const handleReport = React.useCallback(
@@ -104,7 +107,7 @@ export function VaultSource({
     }
   }
 
-  async function fromFile(file: File) {
+  const fromFile = React.useCallback(async (file: File) => {
     if (!isAcceptedImage(file)) {
       setError(simple ? ui.notAnImage.simple : ui.notAnImage.standard);
       return;
@@ -115,9 +118,34 @@ export function VaultSource({
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "That image could not be read.");
     }
+  }, [onLoaded, simple, ui.notAnImage.simple, ui.notAnImage.standard]);
+
+  React.useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("input,textarea,[contenteditable='true']")) return;
+      const item = Array.from(event.clipboardData?.items ?? []).find((entry) => entry.kind === "file" && entry.type.startsWith("image/"));
+      const file = item?.getAsFile();
+      if (file) { event.preventDefault(); void fromFile(file); }
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [fromFile]);
+
+  async function fromBridge() {
+    setError(null);
+    try {
+      const frame = await readBridge(bridge.trim());
+      const payload = frame.image ?? frame.base64 ?? frame.data ?? frame.template;
+      if (!payload) throw new Error("The local reader bridge returned no image.");
+      const file = bridgePayloadToFile(payload, "local-reader-scan.jpg");
+      onLoaded(await loadImageFile(file, file.name));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The local bridge could not be read.");
+    }
   }
 
-  const tab = (id: "reader" | "file" | "sample", text: string) => (
+  const tab = (id: "reader" | "bridge" | "file" | "sample", text: string) => (
     <button
       key={id}
       type="button"
@@ -136,6 +164,7 @@ export function VaultSource({
     <div className="space-y-2">
       <div className="flex items-center gap-1 rounded-full border border-line bg-surface/50 p-0.5">
         {tab("reader", simple ? copy.sourceReader.simple : copy.sourceReader.standard)}
+        {tab("bridge", simple ? "Local link" : "Local bridge")}
         {tab("file", simple ? copy.sourceFile.simple : copy.sourceFile.standard)}
         {tab("sample", simple ? copy.sourceSample.simple : copy.sourceSample.standard)}
         <span className="ml-auto mr-2 max-w-[45%] truncate font-mono text-[9px] text-ink-faint">
@@ -179,6 +208,17 @@ export function VaultSource({
               {words(ui.disconnect)}
             </Button>
           ) : null}
+        </div>
+      ) : null}
+
+      {mode === "bridge" ? (
+        <div className="rounded-lg border border-line bg-canvas-deep/30 p-2.5">
+          <label className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">Loopback reader endpoint</label>
+          <div className="mt-1 flex gap-1.5">
+            <input value={bridge} onChange={(event) => setBridge(event.target.value)} spellCheck={false} aria-label="Local scanner bridge endpoint" className="min-w-0 flex-1 rounded-md border border-line bg-canvas px-2 py-1.5 font-mono text-[10px] text-ink" />
+            <Button type="button" size="sm" variant="subtle" onClick={() => { window.localStorage.setItem("retraced:bridge", bridge.trim()); void fromBridge(); }}>Read</Button>
+          </div>
+          <p className="mt-1 font-mono text-[9px] text-ink-faint">Default: 127.0.0.1:8765</p>
         </div>
       ) : null}
 

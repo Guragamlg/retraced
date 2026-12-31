@@ -5,6 +5,7 @@ import { Cable, Fingerprint, HardDriveDownload, ImagePlus, Plug, Radio, RotateCc
 import { Button } from "@/components/ui/button";
 import { Badge, Spinner } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
+import { useCopy } from "@/components/theme/language-provider";
 import type { useScanner } from "@/hooks/use-scanner";
 import {
   KNOWN_READERS,
@@ -27,6 +28,7 @@ const BRIDGE_KEY = "retraced:bridge";
  * daemon, and files and bundled samples stay for testing without hardware.
  */
 export function CapturePanel({ scanner }: { scanner: Scanner }) {
+  const { simple } = useCopy();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const deviceRef = React.useRef<HidDeviceLike | null>(null);
   const [dragging, setDragging] = React.useState(false);
@@ -43,11 +45,26 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
   React.useEffect(() => {
     setHidReady(webHidSupported());
     const stored = window.localStorage.getItem(BRIDGE_KEY);
-    if (stored) {
-      setBridge(stored);
-      setBridgeSaved(true);
-    }
+    setBridge(stored || "http://127.0.0.1:8765/latest-scan");
+    if (stored) setBridgeSaved(true);
   }, []);
+
+  // Clipboard paste is a local input path. Only image files from a user paste
+  // are accepted, and editable text fields retain their ordinary paste behavior.
+  React.useEffect(() => {
+    function handlePaste(event: ClipboardEvent) {
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("input, textarea, [contenteditable='true']")) return;
+      const items = Array.from(event.clipboardData?.items ?? []);
+      const image = items.find((item) => item.kind === "file" && item.type.startsWith("image/"));
+      const file = image?.getAsFile();
+      if (!file) return;
+      event.preventDefault();
+      void scanner.loadSource(file);
+    }
+    document.addEventListener("paste", handlePaste);
+    return () => document.removeEventListener("paste", handlePaste);
+  }, [scanner.loadSource]);
 
   const handleReport = React.useCallback(
     (event: { data: DataView }) => {
@@ -192,7 +209,7 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
                   setBridge(event.target.value);
                   setBridgeSaved(false);
                 }}
-                placeholder="http://127.0.0.1:8000/scan"
+                placeholder="http://127.0.0.1:8765/latest-scan"
                 spellCheck={false}
                 className="min-w-0 flex-1 rounded-md border border-line bg-canvas px-2 py-1.5 font-mono text-[11px] text-ink placeholder:text-ink-faint/70 focus:border-scan/60 focus:outline-none"
               />
@@ -264,7 +281,7 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
         <div className="min-w-0 flex-1">
           <p className="text-[12.5px] text-ink">Drop a print, or browse</p>
           <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-ink-faint">
-            png · jpg · webp · bmp
+            {simple ? "Paste image or choose a file" : "PNG · JPG · WEBP · BMP · Ctrl+V / Cmd+V"}
           </p>
         </div>
         <Button type="button" size="sm" variant="subtle" onClick={() => inputRef.current?.click()}>

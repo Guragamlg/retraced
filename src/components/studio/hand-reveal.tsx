@@ -208,19 +208,13 @@ export function HandReveal({
           ) : null}
         </svg>
 
-        {/* The print. A coloured panel masked by the capture's own ink, clipped
-            from the top down as the beam travels. A soft inner bloom fades in
-            behind it so the ridges look pressed into the hand, not pasted on. */}
+        {/* The print uses a transparent alpha PNG as a regular image. Avoiding
+            CSS image masks keeps this reveal stable in iPadOS WebKit. */}
         {mask ? (
           <div className="hand-print-layer pointer-events-none">
             <div className="hand-print-glow" />
-            <div
-              className="hand-print-ink"
-              style={{
-                WebkitMaskImage: `url(${mask})`,
-                maskImage: `url(${mask})`,
-              }}
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={mask} alt="" aria-hidden="true" className="hand-print-ink" />
           </div>
         ) : null}
 

@@ -9,6 +9,9 @@ import { EnginePanel, ControlPanel } from "@/components/studio/engine-panel";
 import { ResultsPanel, ConsensusCompare } from "@/components/studio/results-panel";
 import { ClaheCompare } from "@/components/studio/clahe-slider";
 import { VerificationReceipt } from "@/components/studio/verification-receipt";
+import { OcclusionSurvivalCurve } from "@/components/studio/occlusion-survival-curve";
+import { LiveTestMode } from "@/components/studio/live-test-mode";
+import { OpticalXray } from "@/components/studio/optical-xray";
 import { HandReveal } from "@/components/studio/hand-reveal";
 import { Badge, Meter } from "@/components/ui/misc";
 import { PlainGuide } from "@/components/plain-guide";
@@ -32,7 +35,7 @@ const STAGES = [
   { id: "verify", label: "Verify", hint: "engine and verdict" },
 ] as const;
 
-export function StudioWorkspace() {
+export function StudioWorkspace({ initialLiveTestMode = false }: { initialLiveTestMode?: boolean }) {
   const scanner = useScanner();
   const { user } = useAuth();
   const { simple } = useCopy();
@@ -41,6 +44,23 @@ export function StudioWorkspace() {
   const [saved, setSaved] = React.useState(false);
   const [latencyHistory, setLatencyHistory] = React.useState<number[]>([]);
   const [showAdvanced, setShowAdvanced] = React.useState(false);
+  const [showXray, setShowXray] = React.useState(false);
+  const [liveTestMode, setLiveTestMode] = React.useState(initialLiveTestMode);
+
+  React.useEffect(() => {
+    const syncMode = () => setLiveTestMode(new URLSearchParams(window.location.search).get("mode") === "live-test");
+    syncMode();
+    window.addEventListener("popstate", syncMode);
+    return () => window.removeEventListener("popstate", syncMode);
+  }, []);
+
+  const selectStudioMode = React.useCallback((live: boolean) => {
+    setLiveTestMode(live);
+    const next = new URL(window.location.href);
+    if (live) next.searchParams.set("mode", "live-test");
+    else next.searchParams.delete("mode");
+    window.history.pushState({}, "", `${next.pathname}${next.search}${next.hash}`);
+  }, []);
 
   React.useEffect(() => {
     if (scanner.record) {
@@ -110,8 +130,14 @@ export function StudioWorkspace() {
     }
   }
 
+  if (liveTestMode) return <LiveTestMode onExit={() => selectStudioMode(false)} />;
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/35 p-1.5" role="group" aria-label="Studio mode">
+        <button type="button" aria-pressed={!liveTestMode} onClick={() => selectStudioMode(false)} className={cn("min-h-11 flex-1 rounded-lg px-3 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan", !liveTestMode ? "bg-surface-raised text-ink shadow-sm" : "text-ink-faint hover:text-ink")}>Full Workbench</button>
+        <button type="button" aria-pressed={liveTestMode} onClick={() => selectStudioMode(true)} className={cn("min-h-11 flex-1 rounded-lg px-3 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan", liveTestMode ? "bg-scan/15 text-scan shadow-sm" : "text-ink-faint hover:text-ink")}>Live Test</button>
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link
@@ -330,6 +356,14 @@ export function StudioWorkspace() {
           <VerificationReceipt record={scanner.record} />
         </div>
       ) : null}
+
+      <OcclusionSurvivalCurve print={scanner.cropped} />
+
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/30 p-3">
+        <div><p className="mono-label">{simple ? "Image views" : "Optical X-Ray"}</p><p className="mt-1 text-[11px] text-ink-muted">{simple ? "Inspect the real print and its ridge tiles." : "Inspect the real CLAHE output, structure tensor directions and local tile quality."}</p></div>
+        <button type="button" aria-expanded={showXray} aria-controls="studio-xray" onClick={() => setShowXray((current) => !current)} className="min-h-11 shrink-0 rounded-full border border-line-strong px-3 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted hover:border-scan/50 hover:text-scan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scan">{showXray ? simple ? "Hide views" : "Hide X-Ray" : simple ? "Show views" : "Open X-Ray View"}</button>
+      </div>
+      {showXray ? <div id="studio-xray"><OpticalXray raw={scanner.cropped} enhanced={scanner.enhanced} /></div> : null}
 
       {/* Everything an operator needs only once lives here. */}
       <details
