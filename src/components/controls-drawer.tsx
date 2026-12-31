@@ -8,6 +8,8 @@ import { Check, Contrast, Eclipse, FileText, Moon, RotateCcw, ShieldCheck, Sun, 
 import { useTheme } from "@/components/theme/theme-provider";
 import { useLanguage } from "@/components/theme/language-provider";
 import { cn } from "@/lib/utils";
+import { InstrumentLed } from "@/components/ui/instrument-led";
+import { AcousticToggle } from "@/components/acoustic-toggle";
 import type { ThemeId } from "@/lib/theme";
 
 const THEME_OPTIONS: Array<{
@@ -84,10 +86,7 @@ export function ControlsDrawer() {
             <span className="h-[1.5px] w-4 rounded-full bg-current" />
             <span className="h-[1.5px] w-2.5 self-end rounded-full bg-current opacity-70" />
           </span>
-          <span
-            className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border-2 border-canvas bg-scan motion-scan-pulse"
-            aria-hidden="true"
-          />
+          <InstrumentLed state={open ? "scanning" : "standby"} className="absolute -right-0.5 -top-0.5 border-2 border-canvas" />
         </button>
       </Popover.Trigger>
 
@@ -213,6 +212,7 @@ export function ControlsDrawer() {
           </fieldset>
 
           <div className="mx-1 mt-1 h-px bg-line" />
+          <div className="px-1 py-1"><AcousticToggle /></div>
           <Link href="/brief" className="mt-1 flex items-center gap-2 rounded-lg px-2.5 py-2 text-[11.5px] text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"><FileText className="h-3.5 w-3.5 text-scan" aria-hidden="true" />{mode === "simple" ? "Print judge sheet" : "Judge technical brief"}</Link>
           <SecurityThreatModel simple={mode === "simple"} />
 

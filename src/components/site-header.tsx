@@ -27,6 +27,7 @@ import {
 } from "@/components/auth/auth-provider";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
+import { AcousticToggle } from "@/components/acoustic-toggle";
 
 type NavItem = {
   href: string;
@@ -175,6 +176,7 @@ export function SiteHeader() {
             <Link href="/studio?mode=live-test"><PlayIcon />Live Judge Test</Link>
           </Button>
           <CommandPalette />
+          <AcousticToggle compact />
           <ControlsDrawer />
 
           {ready && user ? (

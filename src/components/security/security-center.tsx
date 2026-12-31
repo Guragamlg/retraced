@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ArrowDown, Check, CircleAlert, Cloud, Cpu, KeyRound, LockKeyhole, ShieldCheck, Smartphone, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { playRejectThud } from "@/lib/acoustics";
 
 type AttackResult = { sealed: boolean; tamperRejected: boolean; wrongKeyRejected: boolean; ivUnique: boolean };
 export function SecurityCenter() {
@@ -25,6 +26,7 @@ export function SecurityCenter() {
       let wrongKeyRejected = false;
       try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: ivA, tagLength: 128 }, otherKey, ciphertext); } catch { wrongKeyRejected = true; }
       setResult({ sealed: ciphertext.length > payload.length, tamperRejected, wrongKeyRejected, ivUnique: ivA.some((byte, i) => byte !== ivB[i]) });
+      if (tamperRejected || wrongKeyRejected) playRejectThud();
     } catch (e) { setError(e instanceof Error ? e.message : "Crypto demo did not complete."); } finally { setBusy(false); }
   }
   return <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12">

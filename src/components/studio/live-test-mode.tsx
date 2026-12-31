@@ -9,6 +9,7 @@ import { useCopy } from "@/components/theme/language-provider";
 import { VaultWorkspace } from "@/components/vault/vault-workspace";
 import { CapturePanel } from "@/components/studio/capture-panel";
 import { HandReveal } from "@/components/studio/hand-reveal";
+import { playMatchChime, playRejectThud } from "@/lib/acoustics";
 import { DamageCanvas, type DamageSnapshot, type DamageTool } from "@/components/vault/damage-canvas";
 import { JudgeComparison } from "@/components/vault/judge-comparison";
 import { Button } from "@/components/ui/button";
@@ -130,6 +131,7 @@ function LocalTestSession({ onExit, simple }: { onExit: () => void; simple: bool
         template: await openJson(key, profile.sealed),
       })));
       const found = await identifyInVault(subjects, { gray: probe, mask: damage?.mask ?? null });
+      if (found.rejected) playRejectThud(); else playMatchChime();
       setResult(found);
       setAttempts((current) => current + 1);
       setTotalMs((current) => current + found.elapsedMs);

@@ -9,6 +9,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import { RouteMotion } from "@/components/motion/route-motion";
+import { MaterialGrain } from "@/components/material-grain";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Skip to content
               </a>
               <ServiceWorkerRegistrar />
+              <MaterialGrain />
               <AmbientField />
               <div className="relative z-10 flex min-h-dvh flex-col">
                 <SiteHeader />

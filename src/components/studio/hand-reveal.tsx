@@ -5,6 +5,7 @@ import type { GrayImage } from "@/lib/imaging";
 import { greyToMaskUrl } from "@/lib/print-mask";
 import { cn } from "@/lib/utils";
 import { RealisticOpticalHand } from "@/components/studio/realistic-optical-hand";
+import { microHaptic, playShutterClick, startOpticalHum } from "@/lib/acoustics";
 
 /**
  * Hand reveal.
@@ -97,7 +98,16 @@ export function HandReveal({
 
     settledRef.current = false;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduce ? 0 : 900;
+    if (reduce) {
+      stage.style.setProperty("--beam", "1");
+      settledRef.current = true;
+      settledHandler.current?.();
+      return;
+    }
+    playShutterClick();
+    microHaptic();
+    const stopHum = startOpticalHum();
+    const duration = 900;
     let start = 0;
     let frame = 0;
 
@@ -115,7 +125,7 @@ export function HandReveal({
       }
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => { cancelAnimationFrame(frame); stopHum(); };
   }, [phase, gray]);
 
   const dots = React.useMemo(

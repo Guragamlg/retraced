@@ -4,7 +4,8 @@
 
 - **Phase 1:** added a theme-token-driven `RealisticOpticalHand` SVG treatment to the Studio hand reveal, ten-finger selector, and homepage story. The hand includes contour and palm line detail, a sapphire window, scale ticks, contact halo, press state, latent fade, and reduced-motion rules. The existing capture/reveal workflow remains in place. These are interface illustrations, not photorealistic hand anatomy or a physical FTIR measurement. Commit `801b950`.
 - **Phase 2:** added deterministic pore and incipient-ridge marks to the procedural SVG preview, damage transforms for ink, dry fissures, moisture, scar displacement, and partial contact, plus a shared actual-pixel 64-bin histogram and 3x loupe in Studio and Lab. Verification on a low-contrast synthetic print measured 5th to 95th percentile spread from 28 to 76 after CLAHE. The geometry remains a synthetic preview, not labeled Level 3 biometric ground truth. Typecheck, gates, overnight tests, and whitespace checks pass.
-- **Phases 3–6:** pending.
+- **Phase 3 in progress:** generated a static 128 by 128 monochrome grain texture offscreen, added low-opacity theme material overlays and print texture, built recessed state LEDs and detented range controls, and added optional muted-by-default Web Audio tones with storage preference and supported vibration. Scan, match/reject, and security exercise events are wired. Typecheck, gates, and diff checks pass.
+- **Phases 4–6:** pending.
 
 ## v3.1 restoration record
 

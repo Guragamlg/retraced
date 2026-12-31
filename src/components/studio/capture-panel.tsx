@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Cable, Fingerprint, HardDriveDownload, ImagePlus, Plug, Radio, RotateCcw, ShieldCheck, Upload } from "lucide-react";
+import { Cable, Fingerprint, HardDriveDownload, ImagePlus, Plug, RotateCcw, ShieldCheck, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge, Spinner } from "@/components/ui/misc";
+import { InstrumentLed } from "@/components/ui/instrument-led";
 import { cn } from "@/lib/utils";
 import { useCopy } from "@/components/theme/language-provider";
 import type { useScanner } from "@/hooks/use-scanner";
@@ -145,11 +146,11 @@ export function CapturePanel({ scanner }: { scanner: Scanner }) {
           </p>
           {connected ? (
             <Badge tone="good">
-              <Radio className="h-3 w-3" />
+              <InstrumentLed state="verified" />
               live
             </Badge>
           ) : (
-            <Badge>idle</Badge>
+            <Badge><InstrumentLed state="standby" />idle</Badge>
           )}
         </div>
 
